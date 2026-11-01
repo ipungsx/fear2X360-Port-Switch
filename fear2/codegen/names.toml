@@ -1,0 +1,7 @@
+# F.E.A.R. 2: Project Origin (default.xex): hints for the codegen and names for the functions the Switch code hooks.
+#
+# [entrypoint.functions.0xADDRESS]
+# name = "..."        a name for the function at ADDRESS (hooks in src/ define a function with this name)
+#
+# Branch targets the analysis does not find are added here as unresolved_target_<address> by tools/codegen.sh
+# (ADD_UNRESOLVED=1). Every address is the game's; the file holds no game code.
