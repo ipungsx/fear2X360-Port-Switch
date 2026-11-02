@@ -63,3 +63,6 @@ address) apply; `fear2_resolution` keeps the menu but its address is 0 until fou
   the create functions are not found by that constant. Build 2: `fear2_shader_scan.cpp` walks the committed guest
   heaps at 8 s and every 15 s and writes every container (0x102A1100/01, sane sizes and offsets) to shaders_dump/
   with the hook's names and hash, so tools/shaders.sh works unchanged. Host shader tools ready here (dxc 1.9, spirv-val).
+- Run 2 (build 2): std::terminate at start, "Function not implemented", from `fear2::shader_scan::Start`:
+  `std::thread::detach()` (libnx has no pthread_detach). Two starts, same crash. Build 3 keeps the thread object
+  for the life of the process instead of detaching it.

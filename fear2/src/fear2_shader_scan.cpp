@@ -149,7 +149,10 @@ void Thread(bool library_loaded) {
 void Start(bool library_loaded) {
   if (library_loaded && !REXCVAR_GET(fear2_shader_scan)) return;
   if (g_started.exchange(true)) return;
-  std::thread(Thread, library_loaded).detach();
+  // Never detached: libnx has no pthread_detach (build 2 ended in std::terminate, "Function not implemented"). The
+  // thread object is kept for the life of the process instead; the app leaves with _Exit, which never joins it.
+  static std::thread* scanner = new std::thread(Thread, library_loaded);
+  (void)scanner;
 }
 
 }  // namespace fear2::shader_scan
