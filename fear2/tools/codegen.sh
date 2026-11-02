@@ -69,9 +69,12 @@ if [ ! -x "$REXGLUE" ]; then
   echo "== build rexglue (host, several minutes)"
   # On x86-64 the SDK's byte-swap code uses SSSE3/AVX intrinsics: build for x86-64-v3 (any CPU since ~2013).
   ARCH_FLAGS=""
+  # std::expected needs clang 19 or later with GCC's libstdc++: take the newest clang installed.
+  HOST_CC=clang; HOST_CXX=clang++
+  for v in 22 21 20 19; do command -v clang++-$v >/dev/null && { HOST_CC=clang-$v; HOST_CXX=clang++-$v; break; }; done
   [ "$(uname -m)" = x86_64 ] && ARCH_FLAGS="-march=x86-64-v3"
   cmake -S "$SRC" -B "$SRC/out/host" -G Ninja -DCMAKE_BUILD_TYPE=Release \
-    -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DREXGLUE_USE_VULKAN=ON \
+    -DCMAKE_C_COMPILER="$HOST_CC" -DCMAKE_CXX_COMPILER="$HOST_CXX" -DREXGLUE_USE_VULKAN=ON \
     -DCMAKE_C_FLAGS="$ARCH_FLAGS" -DCMAKE_CXX_FLAGS="$ARCH_FLAGS" > "$OUT/rexglue-host.log"
   cmake --build "$SRC/out/host" --target rexglue -j "$JOBS" >> "$OUT/rexglue-host.log"
   BUILT="$SRC/out/$(basename "$BIN")"
@@ -87,6 +90,8 @@ if [ ! -x "$REXGLUE" ]; then
     codesign -f -s - "$REXGLUE" 2>/dev/null || true
   fi
 fi
+# Its shared libraries sit beside it (Linux: no rpath to that folder).
+export LD_LIBRARY_PATH="$BIN${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 if [ "$1" = --host ]; then
   echo "rexglue: $REXGLUE"
   exit 0

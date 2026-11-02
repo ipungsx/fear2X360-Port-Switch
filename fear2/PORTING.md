@@ -10,9 +10,10 @@ reference for anything not repeated here is ds3-nx's `ds3/PORTING.md`, which thi
 | --- | --- |
 | Repository from ds3-nx: SDK submodule (rexglue-sdk-nx `f961303`), its 31 SDK patches (all apply), tools, renderer glue | done |
 | Single-executable layout (no launcher DLL, no disc swap, no title update) | done |
-| Host `rexglue` (v0.10.0 + Hell's Gate's codegen fixes + `host-patches/0001-dump-image`) | in progress |
-| Codegen from `default.xex` | next |
-| NRO links (devkitA64, on the user's machine) | |
+| Host `rexglue` (v0.10.0 + Hell's Gate's codegen fixes + `host-patches/0001-dump-image`, clang 20, x86-64-v3) | builds |
+| Codegen from `default.xex` | done: 2 rounds, 48 branch targets named, 0 left; 144 units; 247,055 stack accesses, 31,577 helper calls inlined |
+| Toolchain from source (`tools/switch/build_toolchain.sh`, `build_libs.sh`): GCC 16.1.0, binutils 2.46, newlib, libnx, deko3d, dekotools, switch-tools | done |
+| NRO links | done: `fear2.nro` 51.9 MB, 824 build steps, 44,723 recompiled functions |
 | On the console: boot, shaders dumped, library and DKSH cache | |
 
 ## What is known about the game
@@ -51,3 +52,6 @@ address) apply; `fear2_resolution` keeps the menu but its address is 0 until fou
 
 - 2026-11-01: repository created from ds3-nx (`06670fd`). Codegen script and CMake reduced to one module; app glue
   checks the game folder (`game/` beside the NRO); `stage_sd.py` rewritten for an extracted folder.
+- 2026-11-02: toolchain built from source (the devkitPro package server is unreachable here); GCC's limits.h had to
+  be regenerated to chain to newlib's (PATH_MAX), and deko3d needs dekotools' dekodef/dekomme. First NRO links
+  (SHA-256 f001e8c677ae426e...). Not run yet: run 1 is the user's.

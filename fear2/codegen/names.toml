@@ -5,3 +5,147 @@
 #
 # Branch targets the analysis does not find are added here as unresolved_target_<address> by tools/codegen.sh
 # (ADD_UNRESOLVED=1). Every address is the game's; the file holds no game code.
+
+[entrypoint.functions.0x820F8010]
+name = "unresolved_target_820F8010"
+
+[entrypoint.functions.0x82161D38]
+name = "unresolved_target_82161D38"
+
+[entrypoint.functions.0x82162A94]
+name = "unresolved_target_82162A94"
+
+[entrypoint.functions.0x82162D88]
+name = "unresolved_target_82162D88"
+
+[entrypoint.functions.0x821634B4]
+name = "unresolved_target_821634B4"
+
+[entrypoint.functions.0x82163514]
+name = "unresolved_target_82163514"
+
+[entrypoint.functions.0x8216362C]
+name = "unresolved_target_8216362C"
+
+[entrypoint.functions.0x82163648]
+name = "unresolved_target_82163648"
+
+[entrypoint.functions.0x82313488]
+name = "unresolved_target_82313488"
+
+[entrypoint.functions.0x82313DEC]
+name = "unresolved_target_82313DEC"
+
+[entrypoint.functions.0x82315CE4]
+name = "unresolved_target_82315CE4"
+
+[entrypoint.functions.0x82315F54]
+name = "unresolved_target_82315F54"
+
+[entrypoint.functions.0x823163E0]
+name = "unresolved_target_823163E0"
+
+[entrypoint.functions.0x82316484]
+name = "unresolved_target_82316484"
+
+[entrypoint.functions.0x8231649C]
+name = "unresolved_target_8231649C"
+
+[entrypoint.functions.0x823167D0]
+name = "unresolved_target_823167D0"
+
+[entrypoint.functions.0x82316AF8]
+name = "unresolved_target_82316AF8"
+
+[entrypoint.functions.0x82317420]
+name = "unresolved_target_82317420"
+
+[entrypoint.functions.0x82317840]
+name = "unresolved_target_82317840"
+
+[entrypoint.functions.0x8231A564]
+name = "unresolved_target_8231A564"
+
+[entrypoint.functions.0x8231A670]
+name = "unresolved_target_8231A670"
+
+[entrypoint.functions.0x8231A6D0]
+name = "unresolved_target_8231A6D0"
+
+[entrypoint.functions.0x8232291C]
+name = "unresolved_target_8232291C"
+
+[entrypoint.functions.0x82322AA8]
+name = "unresolved_target_82322AA8"
+
+[entrypoint.functions.0x82323164]
+name = "unresolved_target_82323164"
+
+[entrypoint.functions.0x82323880]
+name = "unresolved_target_82323880"
+
+[entrypoint.functions.0x82323B28]
+name = "unresolved_target_82323B28"
+
+[entrypoint.functions.0x8232411C]
+name = "unresolved_target_8232411C"
+
+[entrypoint.functions.0x823258C8]
+name = "unresolved_target_823258C8"
+
+[entrypoint.functions.0x82325B98]
+name = "unresolved_target_82325B98"
+
+[entrypoint.functions.0x82327B38]
+name = "unresolved_target_82327B38"
+
+[entrypoint.functions.0x82328304]
+name = "unresolved_target_82328304"
+
+[entrypoint.functions.0x823285EC]
+name = "unresolved_target_823285EC"
+
+[entrypoint.functions.0x823286E4]
+name = "unresolved_target_823286E4"
+
+[entrypoint.functions.0x82328700]
+name = "unresolved_target_82328700"
+
+[entrypoint.functions.0x82328770]
+name = "unresolved_target_82328770"
+
+[entrypoint.functions.0x82328858]
+name = "unresolved_target_82328858"
+
+[entrypoint.functions.0x82328888]
+name = "unresolved_target_82328888"
+
+[entrypoint.functions.0x8232AB30]
+name = "unresolved_target_8232AB30"
+
+[entrypoint.functions.0x8277CBCC]
+name = "unresolved_target_8277CBCC"
+
+[entrypoint.functions.0x8277DC5C]
+name = "unresolved_target_8277DC5C"
+
+[entrypoint.functions.0x8277DF8C]
+name = "unresolved_target_8277DF8C"
+
+[entrypoint.functions.0x8277E008]
+name = "unresolved_target_8277E008"
+
+[entrypoint.functions.0x8277E034]
+name = "unresolved_target_8277E034"
+
+[entrypoint.functions.0x8277E4F4]
+name = "unresolved_target_8277E4F4"
+
+[entrypoint.functions.0x8277E634]
+name = "unresolved_target_8277E634"
+
+[entrypoint.functions.0x8277EDB4]
+name = "unresolved_target_8277EDB4"
+
+[entrypoint.functions.0x8277EDD4]
+name = "unresolved_target_8277EDD4"
