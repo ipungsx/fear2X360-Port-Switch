@@ -47,6 +47,7 @@ add_executable(fear2
     src/fear2_shaders.cpp
     src/fear2_cpu.cpp
     src/fear2_menu.cpp
+    src/fear2_shader_scan.cpp
     # The shader library reader, shared with the PC tools (shaders/).
     ${CMAKE_CURRENT_SOURCE_DIR}/../shaders/ds_shader_library.cpp
 )

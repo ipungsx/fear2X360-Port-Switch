@@ -28,6 +28,8 @@
 #include "fear2_gpu.h"
 #include "fear2_menu.h"
 #include "fear2_resolution.h"
+#include "fear2_shader_scan.h"
+#include "fear2_shaders.h"
 
 #if defined(__SWITCH__)
 // The SDK's debug shortcuts (ZL + ZR held). On while the port is brought up; fear2.toml can turn them off.
@@ -94,6 +96,8 @@ class Fear2App : public rex::ReXApp {
   void OnPreLaunchModule() override {
     fear2::cpu::Configurar();
     fear2::menu::Instalar(*runtime());
+    // No create hooks yet: the containers are collected from guest memory (fear2_shader_scan.cpp).
+    fear2::shader_scan::Start(fear2::shaders::Global().cargada());
 #if defined(__SWITCH__)
     const uint32_t cpu_mhz = fear2::resolucion::CpuMhz();
     if (const int32_t mhz = REXCVAR_GET(fear2_gpu_portatil_mhz); mhz > 0 && cpu_mhz <= 1020) {
