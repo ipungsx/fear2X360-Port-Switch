@@ -55,3 +55,11 @@ address) apply; `fear2_resolution` keeps the menu but its address is 0 until fou
 - 2026-11-02: toolchain built from source (the devkitPro package server is unreachable here); GCC's limits.h had to
   be regenerated to chain to newlib's (PATH_MAX), and deko3d needs dekotools' dekodef/dekomme. First NRO links
   (SHA-256 f001e8c677ae426e...). Not run yet: run 1 is the user's.
+- Run 1 (build 1, user's console, firmware 22.1.0, title takeover, CPU 1326 MHz): **the game runs**. Boot, VFS,
+  saves (Profile.ltp created), XMA audio and the menu music all work; 28-43 swaps/s with videos (m01.vib) streaming.
+  Black screen: every draw skipped, "VS not identified" (10,298 of 11,966 in the first 10 s, then 83,636 of 88,590),
+  `shaders: 0 loads ... objects 0`, and no `shaders_dump/`, because `fear2_shader_dump.cpp` is off (names.toml has no
+  D3DDevice_Create*Shader). F.E.A.R. 2's code has no `lis 0x102A` (its D3D does not check the container magic), so
+  the create functions are not found by that constant. Build 2: `fear2_shader_scan.cpp` walks the committed guest
+  heaps at 8 s and every 15 s and writes every container (0x102A1100/01, sane sizes and offsets) to shaders_dump/
+  with the hook's names and hash, so tools/shaders.sh works unchanged. Host shader tools ready here (dxc 1.9, spirv-val).
