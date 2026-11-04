@@ -184,7 +184,11 @@ void ShaderRecompiler::recompile(const VertexFetchInstruction& instr, uint32_t a
 
     auto findResult = vertexElements.find(address);
     if (findResult == vertexElements.end())
-        throw std::runtime_error("FETCH de vertices sin elemento declarado");
+    {
+        std::string dbg = fmt::format("FETCH de vertices sin elemento declarado @{} mini={} const={} off={} stride={} src=r{} decl:", address, uint32_t(instr.isMiniFetch), uint32_t(instr.constIndex), int32_t(instr.offset), uint32_t(instr.stride), uint32_t(instr.srcRegister));
+        for (auto& [a, e] : vertexElements) dbg += fmt::format(" {}", a);
+        throw std::runtime_error(dbg);
+    }
 
     /*
      * A fetch at an index the shader computes. The Xenos vfetch reads its vertex at the index in its source register;
@@ -513,9 +517,17 @@ void ShaderRecompiler::recompile(const AluInstruction& instr)
                 }
                 else
                 {
+                    // Not in the constant table (F.E.A.R. 2 strips many): the register itself, read from the stage's
+                    // constant buffer the way a declared array is (224 pixel, 256 vertex registers).
+                    const uint32_t total = isPixelShader ? 224 : 256;
                     if (relativa)
-                        throw std::runtime_error("direccionamiento relativo sin constante declarada pendiente");
-                    regFormatted = fmt::format("c{}", reg);
+                        regFormatted = fmt::format("select(({0}{1}) < {2}, g_Ubo{3}.v[min({0}{1}, {4})], 0.0)", reg,
+                            instr.constAddressRegisterRelative ? " + a0" : " + aL", total,
+                            isPixelShader ? "Pixel" : "Vertex", total - 1);
+                    else if (definidas.count(reg))
+                        regFormatted = fmt::format("c{}", reg);
+                    else
+                        regFormatted = fmt::format("g_Ubo{}.v[{}]", isPixelShader ? "Pixel" : "Vertex", reg);
                 }
             }
 
@@ -1416,6 +1428,7 @@ void ShaderRecompiler::recompile(const uint8_t* shaderData, const std::string_vi
             auto value = reinterpret_cast<const be<uint32_t>*>(shaderData + shaderContainer->virtualSize + definition->physicalOffset);
             for (uint16_t i = 0; i < (definition->count + 3) / 4; i++)
             {
+                definidas.insert(definition->registerIndex + i - (isPixelShader ? 256 : 0));
                 println("\tfloat4 c{} = asfloat(uint4(0x{:X}, 0x{:X}, 0x{:X}, 0x{:X}));",
                     definition->registerIndex + i - (isPixelShader ? 256 : 0), value[0].get(), value[1].get(), value[2].get(), value[3].get());
 
@@ -1719,11 +1732,11 @@ void ShaderRecompiler::recompile(const uint8_t* shaderData, const std::string_vi
                 {
                     // The condition belongs to the whole EXEC block, including its
                     // return. Per-instruction ALU predication does not replace it.
-                    const auto booleano = boolConstants.find(cfInstr.condExec.boolAddress);
-                    if (booleano == boolConstants.end())
-                        throw std::runtime_error("EXEC condicional sin constante booleana declarada");
+                    // F.E.A.R. 2's containers often leave the boolean out of the constant table (674 of 2,439):
+                    // its bit in g_Booleans is known anyway (dibujos.cpp packs b0-b15 of each stage, pixel << 16).
+                    const std::string mascara = mascaraBooleano(cfInstr.condExec.boolAddress);
                     indent();
-                    println("if ((g_Booleans & {}) {}= 0)", booleano->second, cfInstr.condExec.condition ? "!" : "=");
+                    println("if ((g_Booleans & {}) {}= 0)", mascara, cfInstr.condExec.condition ? "!" : "=");
                     indent();
                     out += "{\n";
                     ++indentation;
@@ -1833,7 +1846,7 @@ void ShaderRecompiler::recompile(const uint8_t* shaderData, const std::string_vi
                         if (findResult != boolConstants.end())
                             println("if ((g_Booleans & {}) {}= 0)", findResult->second, cfInstr.condJmp.condition ^ simpleControlFlow ? "!" : "=");
                         else
-                            println("if (b{} {}= 0)", uint32_t(cfInstr.condJmp.boolAddress), cfInstr.condJmp.condition ^ simpleControlFlow ? "!" : "=");
+                            println("if ((g_Booleans & {}) {}= 0)", mascaraBooleano(cfInstr.condJmp.boolAddress), cfInstr.condJmp.condition ^ simpleControlFlow ? "!" : "=");
                     }
 
                     if (simpleControlFlow)

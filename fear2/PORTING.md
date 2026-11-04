@@ -14,7 +14,7 @@ reference for anything not repeated here is ds3-nx's `ds3/PORTING.md`, which thi
 | Codegen from `default.xex` | done: 2 rounds, 48 branch targets named, 0 left; 144 units; 247,055 stack accesses, 31,577 helper calls inlined |
 | Toolchain from source (`tools/switch/build_toolchain.sh`, `build_libs.sh`): GCC 16.1.0, binutils 2.46, newlib, libnx, deko3d, dekotools, switch-tools | done |
 | NRO links | done: `fear2.nro` 51.9 MB, 824 build steps, 44,723 recompiled functions |
-| On the console: boot, shaders dumped, library and DKSH cache | |
+| On the console: boot, shaders dumped, library and DKSH cache | boots (run 1); 452 distinct shaders found in memory (run 3); library: 147/151 VS, 243/301 PS |
 
 ## What is known about the game
 
@@ -66,3 +66,17 @@ address) apply; `fear2_resolution` keeps the menu but its address is 0 until fou
 - Run 2 (build 2): std::terminate at start, "Function not implemented", from `fear2::shader_scan::Start`:
   `std::thread::detach()` (libnx has no pthread_detach). Two starts, same crash. Build 3 keeps the thread object
   for the life of the process instead of detaching it.
+- Run 3 (build 3): the memory scan wrote 2,439 containers in about 3.5 minutes of play (1,829 in the first scan),
+  up to 780k draws per 10 s, and 10 indirect calls to unregistered code. Build 4: the 226 gaps between functions
+  (`find_code_gaps.py`) and the indirect targets named in names.toml; codegen converged in 4 rounds (45, 26, 11, 2).
+- Library from run 3's dump: three problems. (1) The scanner named every file backwards: bit 0 *clear* is a pixel
+  shader (XenosRecomp: `isPixelShader = (flags & 1) == 0`), so DXC compiled each with the other stage's profile
+  (SV_Position in a ps, SV_IsFrontFace in a vs). Fixed in the scanner; the dump was renamed. (2) F.E.A.R. 2's
+  constant tables leave out many booleans and registers: XenosRecomp now takes an undeclared CF boolean's bit from
+  the runtime's packing (b0-b15 per stage, pixel << 16) and an undeclared or relatively addressed register from the
+  stage's constant buffer. (3) The 2,439 containers are only 452 shaders (by their virtual part): the rest are copies
+  whose physical part (the microcode) was already reused when the scan read them, and decode as garbage (vertex fetches
+  at addresses past the code, `bad_alloc`). Every one of those has an intact twin, and identification is by microcode,
+  so they just drop out. Result: 1,670 translated, 1,402 compiled; 147 of 151 VS and 243 of 301 PS covered; DKSH cache
+  2,657 programs. Left: DXC errors from the translator (`tfetchND` overloads, brace balance in some jump layouts,
+  undeclared sampler and interpolator names).

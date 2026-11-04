@@ -1,5 +1,7 @@
 #pragma once
 
+#include <set>
+
 #include "shader.h"
 #include "shader_code.h"
 
@@ -36,6 +38,20 @@ struct ShaderRecompiler : StringBuffer
     bool usaTfetchVertice = false;
     // A vertex fetch at a computed index (dsVfetch), and each element's position in the declaration by address.
     bool usaLecturaManual = false;
+    // c registers given values by the definition table (float4 cN = ... in main).
+    std::set<uint32_t> definidas;
+    // The g_Booleans bit of CF boolean b (0-255; pixel booleans are 128-255): the declared name if the constant table
+    // has it, else the bit dibujos.cpp packs it at (b0-b15 of each stage, the pixel ones << 16), else 0 (never set).
+    std::string mascaraBooleano(uint32_t b) const
+    {
+        if (auto it = boolConstants.find(b); it != boolConstants.end())
+            return it->second;
+        if (b < 16)
+            return fmt::format("(1u << {})", b);
+        if (b >= 128 && b < 144)
+            return fmt::format("(1u << {})", b - 128 + 16);
+        return "0u";
+    }
     std::unordered_map<uint32_t, uint32_t> elementOrdinal;
     // Forward-only jumps as `if (pc <= N)` blocks instead of `while (true) switch (pc)` (recompile()). Turned on by
     // ds_hlsl --saltos-lineales (needed so uam can compile the jump-heavy shaders).

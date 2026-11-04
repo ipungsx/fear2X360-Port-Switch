@@ -149,3 +149,959 @@ name = "unresolved_target_8277EDB4"
 
 [entrypoint.functions.0x8277EDD4]
 name = "unresolved_target_8277EDD4"
+
+# Code between generated functions (tools/find_code_gaps.py on the codegen's image dump), reached only through
+# pointers filled at run time: run 3 logged calls into several of them ("Call to invalid or unregistered function").
+[entrypoint.functions.0x820F8380]
+name = "gap_820F8380"
+
+[entrypoint.functions.0x82132CB0]
+name = "gap_82132CB0"
+
+[entrypoint.functions.0x8218F014]
+name = "gap_8218F014"
+
+[entrypoint.functions.0x821AD740]
+name = "gap_821AD740"
+
+[entrypoint.functions.0x821B4340]
+name = "gap_821B4340"
+
+[entrypoint.functions.0x821CA788]
+name = "gap_821CA788"
+
+[entrypoint.functions.0x821CE60C]
+name = "gap_821CE60C"
+
+[entrypoint.functions.0x821EA178]
+name = "gap_821EA178"
+
+[entrypoint.functions.0x821F8E80]
+name = "gap_821F8E80"
+
+[entrypoint.functions.0x821FB8C8]
+name = "gap_821FB8C8"
+
+[entrypoint.functions.0x821FB980]
+name = "gap_821FB980"
+
+[entrypoint.functions.0x821FBA50]
+name = "gap_821FBA50"
+
+[entrypoint.functions.0x82202A88]
+name = "gap_82202A88"
+
+[entrypoint.functions.0x82214E3C]
+name = "gap_82214E3C"
+
+[entrypoint.functions.0x82215D34]
+name = "gap_82215D34"
+
+[entrypoint.functions.0x82231EF0]
+name = "gap_82231EF0"
+
+[entrypoint.functions.0x82238BF8]
+name = "gap_82238BF8"
+
+[entrypoint.functions.0x82258A78]
+name = "gap_82258A78"
+
+[entrypoint.functions.0x82258CC0]
+name = "gap_82258CC0"
+
+[entrypoint.functions.0x8225A7CC]
+name = "gap_8225A7CC"
+
+[entrypoint.functions.0x8225AD80]
+name = "gap_8225AD80"
+
+[entrypoint.functions.0x8225D40C]
+name = "gap_8225D40C"
+
+[entrypoint.functions.0x8225DAE0]
+name = "gap_8225DAE0"
+
+[entrypoint.functions.0x82264E00]
+name = "gap_82264E00"
+
+[entrypoint.functions.0x8228A648]
+name = "gap_8228A648"
+
+[entrypoint.functions.0x82293AD4]
+name = "gap_82293AD4"
+
+[entrypoint.functions.0x82293C58]
+name = "gap_82293C58"
+
+[entrypoint.functions.0x8229DBFC]
+name = "gap_8229DBFC"
+
+[entrypoint.functions.0x8229E744]
+name = "gap_8229E744"
+
+[entrypoint.functions.0x822AC3F4]
+name = "gap_822AC3F4"
+
+[entrypoint.functions.0x822AF9B4]
+name = "gap_822AF9B4"
+
+[entrypoint.functions.0x822B0D24]
+name = "gap_822B0D24"
+
+[entrypoint.functions.0x822E36C8]
+name = "gap_822E36C8"
+
+[entrypoint.functions.0x822E7FB0]
+name = "gap_822E7FB0"
+
+[entrypoint.functions.0x822EE0E4]
+name = "gap_822EE0E4"
+
+[entrypoint.functions.0x8230A510]
+name = "gap_8230A510"
+
+[entrypoint.functions.0x8230FD90]
+name = "gap_8230FD90"
+
+[entrypoint.functions.0x82312E54]
+name = "gap_82312E54"
+
+[entrypoint.functions.0x823287F8]
+name = "gap_823287F8"
+
+[entrypoint.functions.0x8233E51C]
+name = "gap_8233E51C"
+
+[entrypoint.functions.0x823498D8]
+name = "gap_823498D8"
+
+[entrypoint.functions.0x8234B270]
+name = "gap_8234B270"
+
+[entrypoint.functions.0x8234DD20]
+name = "gap_8234DD20"
+
+[entrypoint.functions.0x8235F808]
+name = "gap_8235F808"
+
+[entrypoint.functions.0x82364190]
+name = "gap_82364190"
+
+[entrypoint.functions.0x82370EB4]
+name = "gap_82370EB4"
+
+[entrypoint.functions.0x82374B9C]
+name = "gap_82374B9C"
+
+[entrypoint.functions.0x82377548]
+name = "gap_82377548"
+
+[entrypoint.functions.0x8239AA78]
+name = "gap_8239AA78"
+
+[entrypoint.functions.0x8239DA88]
+name = "gap_8239DA88"
+
+[entrypoint.functions.0x823B62C0]
+name = "gap_823B62C0"
+
+[entrypoint.functions.0x823B680C]
+name = "gap_823B680C"
+
+[entrypoint.functions.0x823B6A6C]
+name = "gap_823B6A6C"
+
+[entrypoint.functions.0x823B6C8C]
+name = "gap_823B6C8C"
+
+[entrypoint.functions.0x823B7978]
+name = "gap_823B7978"
+
+[entrypoint.functions.0x823B8D64]
+name = "gap_823B8D64"
+
+[entrypoint.functions.0x823BD1F0]
+name = "gap_823BD1F0"
+
+[entrypoint.functions.0x823D325C]
+name = "gap_823D325C"
+
+[entrypoint.functions.0x82400BE4]
+name = "gap_82400BE4"
+
+[entrypoint.functions.0x82433128]
+name = "gap_82433128"
+
+[entrypoint.functions.0x82434F70]
+name = "gap_82434F70"
+
+[entrypoint.functions.0x82436650]
+name = "gap_82436650"
+
+[entrypoint.functions.0x8245622C]
+name = "gap_8245622C"
+
+[entrypoint.functions.0x8245973C]
+name = "gap_8245973C"
+
+[entrypoint.functions.0x82464B6C]
+name = "gap_82464B6C"
+
+[entrypoint.functions.0x8246D5D0]
+name = "gap_8246D5D0"
+
+[entrypoint.functions.0x8247A130]
+name = "gap_8247A130"
+
+[entrypoint.functions.0x8247BE7C]
+name = "gap_8247BE7C"
+
+[entrypoint.functions.0x8247DEA4]
+name = "gap_8247DEA4"
+
+[entrypoint.functions.0x824800CC]
+name = "gap_824800CC"
+
+[entrypoint.functions.0x82483B6C]
+name = "gap_82483B6C"
+
+[entrypoint.functions.0x824853F0]
+name = "gap_824853F0"
+
+[entrypoint.functions.0x8248C9D0]
+name = "gap_8248C9D0"
+
+[entrypoint.functions.0x82493E38]
+name = "gap_82493E38"
+
+[entrypoint.functions.0x824978A4]
+name = "gap_824978A4"
+
+[entrypoint.functions.0x8249A548]
+name = "gap_8249A548"
+
+[entrypoint.functions.0x824A020C]
+name = "gap_824A020C"
+
+[entrypoint.functions.0x824A6578]
+name = "gap_824A6578"
+
+[entrypoint.functions.0x824A8EF4]
+name = "gap_824A8EF4"
+
+[entrypoint.functions.0x824A9458]
+name = "gap_824A9458"
+
+[entrypoint.functions.0x824B9660]
+name = "gap_824B9660"
+
+[entrypoint.functions.0x824BCCA8]
+name = "gap_824BCCA8"
+
+[entrypoint.functions.0x824C3FB0]
+name = "gap_824C3FB0"
+
+[entrypoint.functions.0x824C45F0]
+name = "gap_824C45F0"
+
+[entrypoint.functions.0x824C96EC]
+name = "gap_824C96EC"
+
+[entrypoint.functions.0x824D491C]
+name = "gap_824D491C"
+
+[entrypoint.functions.0x824DA4D4]
+name = "gap_824DA4D4"
+
+[entrypoint.functions.0x824DAF60]
+name = "gap_824DAF60"
+
+[entrypoint.functions.0x824DECD4]
+name = "gap_824DECD4"
+
+[entrypoint.functions.0x824E67B8]
+name = "gap_824E67B8"
+
+[entrypoint.functions.0x824E7E74]
+name = "gap_824E7E74"
+
+[entrypoint.functions.0x824FB64C]
+name = "gap_824FB64C"
+
+[entrypoint.functions.0x824FD498]
+name = "gap_824FD498"
+
+[entrypoint.functions.0x8250E234]
+name = "gap_8250E234"
+
+[entrypoint.functions.0x82513940]
+name = "gap_82513940"
+
+[entrypoint.functions.0x82515090]
+name = "gap_82515090"
+
+[entrypoint.functions.0x82519D78]
+name = "gap_82519D78"
+
+[entrypoint.functions.0x8252C4E8]
+name = "gap_8252C4E8"
+
+[entrypoint.functions.0x825355C8]
+name = "gap_825355C8"
+
+[entrypoint.functions.0x82535620]
+name = "gap_82535620"
+
+[entrypoint.functions.0x8253A6B8]
+name = "gap_8253A6B8"
+
+[entrypoint.functions.0x8254697C]
+name = "gap_8254697C"
+
+[entrypoint.functions.0x82553E2C]
+name = "gap_82553E2C"
+
+[entrypoint.functions.0x82553F6C]
+name = "gap_82553F6C"
+
+[entrypoint.functions.0x825540DC]
+name = "gap_825540DC"
+
+[entrypoint.functions.0x825566C8]
+name = "gap_825566C8"
+
+[entrypoint.functions.0x82559AA8]
+name = "gap_82559AA8"
+
+[entrypoint.functions.0x8256165C]
+name = "gap_8256165C"
+
+[entrypoint.functions.0x82562CCC]
+name = "gap_82562CCC"
+
+[entrypoint.functions.0x8256F618]
+name = "gap_8256F618"
+
+[entrypoint.functions.0x82587D3C]
+name = "gap_82587D3C"
+
+[entrypoint.functions.0x8258D23C]
+name = "gap_8258D23C"
+
+[entrypoint.functions.0x825985E0]
+name = "gap_825985E0"
+
+[entrypoint.functions.0x8259F170]
+name = "gap_8259F170"
+
+[entrypoint.functions.0x825AD814]
+name = "gap_825AD814"
+
+[entrypoint.functions.0x825AFCC0]
+name = "gap_825AFCC0"
+
+[entrypoint.functions.0x825BD2F8]
+name = "gap_825BD2F8"
+
+[entrypoint.functions.0x825BE6B8]
+name = "gap_825BE6B8"
+
+[entrypoint.functions.0x825D4AF0]
+name = "gap_825D4AF0"
+
+[entrypoint.functions.0x825D7248]
+name = "gap_825D7248"
+
+[entrypoint.functions.0x825D939C]
+name = "gap_825D939C"
+
+[entrypoint.functions.0x825DCE40]
+name = "gap_825DCE40"
+
+[entrypoint.functions.0x825F5A64]
+name = "gap_825F5A64"
+
+[entrypoint.functions.0x8260172C]
+name = "gap_8260172C"
+
+[entrypoint.functions.0x82609ECC]
+name = "gap_82609ECC"
+
+[entrypoint.functions.0x8260F488]
+name = "gap_8260F488"
+
+[entrypoint.functions.0x826102EC]
+name = "gap_826102EC"
+
+[entrypoint.functions.0x82616298]
+name = "gap_82616298"
+
+[entrypoint.functions.0x8261A718]
+name = "gap_8261A718"
+
+[entrypoint.functions.0x8261BEC8]
+name = "gap_8261BEC8"
+
+[entrypoint.functions.0x8262144C]
+name = "gap_8262144C"
+
+[entrypoint.functions.0x8262687C]
+name = "gap_8262687C"
+
+[entrypoint.functions.0x82626D5C]
+name = "gap_82626D5C"
+
+[entrypoint.functions.0x8262B9BC]
+name = "gap_8262B9BC"
+
+[entrypoint.functions.0x8262CB7C]
+name = "gap_8262CB7C"
+
+[entrypoint.functions.0x8263498C]
+name = "gap_8263498C"
+
+[entrypoint.functions.0x82635780]
+name = "gap_82635780"
+
+[entrypoint.functions.0x8263A130]
+name = "gap_8263A130"
+
+[entrypoint.functions.0x82642B00]
+name = "gap_82642B00"
+
+[entrypoint.functions.0x82649C44]
+name = "gap_82649C44"
+
+[entrypoint.functions.0x8264C8C4]
+name = "gap_8264C8C4"
+
+[entrypoint.functions.0x82654028]
+name = "gap_82654028"
+
+[entrypoint.functions.0x82660B74]
+name = "gap_82660B74"
+
+[entrypoint.functions.0x826643E4]
+name = "gap_826643E4"
+
+[entrypoint.functions.0x8266AE24]
+name = "gap_8266AE24"
+
+[entrypoint.functions.0x8266B064]
+name = "gap_8266B064"
+
+[entrypoint.functions.0x8266C5F0]
+name = "gap_8266C5F0"
+
+[entrypoint.functions.0x8266F4A8]
+name = "gap_8266F4A8"
+
+[entrypoint.functions.0x8266F6D0]
+name = "gap_8266F6D0"
+
+[entrypoint.functions.0x82679A48]
+name = "gap_82679A48"
+
+[entrypoint.functions.0x8267C104]
+name = "gap_8267C104"
+
+[entrypoint.functions.0x82683B34]
+name = "gap_82683B34"
+
+[entrypoint.functions.0x8268C5DC]
+name = "gap_8268C5DC"
+
+[entrypoint.functions.0x826950EC]
+name = "gap_826950EC"
+
+[entrypoint.functions.0x826978C0]
+name = "gap_826978C0"
+
+[entrypoint.functions.0x826B0264]
+name = "gap_826B0264"
+
+[entrypoint.functions.0x826B18F8]
+name = "gap_826B18F8"
+
+[entrypoint.functions.0x826B5734]
+name = "gap_826B5734"
+
+[entrypoint.functions.0x826D0984]
+name = "gap_826D0984"
+
+[entrypoint.functions.0x826DC954]
+name = "gap_826DC954"
+
+[entrypoint.functions.0x826E6300]
+name = "gap_826E6300"
+
+[entrypoint.functions.0x826EADB8]
+name = "gap_826EADB8"
+
+[entrypoint.functions.0x826F0EF0]
+name = "gap_826F0EF0"
+
+[entrypoint.functions.0x8270114C]
+name = "gap_8270114C"
+
+[entrypoint.functions.0x82705778]
+name = "gap_82705778"
+
+[entrypoint.functions.0x8270A174]
+name = "gap_8270A174"
+
+[entrypoint.functions.0x8270C8A4]
+name = "gap_8270C8A4"
+
+[entrypoint.functions.0x827109C0]
+name = "gap_827109C0"
+
+[entrypoint.functions.0x82711500]
+name = "gap_82711500"
+
+[entrypoint.functions.0x82715320]
+name = "gap_82715320"
+
+[entrypoint.functions.0x8272A1D0]
+name = "gap_8272A1D0"
+
+[entrypoint.functions.0x8272E74C]
+name = "gap_8272E74C"
+
+[entrypoint.functions.0x82734E38]
+name = "gap_82734E38"
+
+[entrypoint.functions.0x8273A1C0]
+name = "gap_8273A1C0"
+
+[entrypoint.functions.0x8273C894]
+name = "gap_8273C894"
+
+[entrypoint.functions.0x82748104]
+name = "gap_82748104"
+
+[entrypoint.functions.0x827533A8]
+name = "gap_827533A8"
+
+[entrypoint.functions.0x82753E5C]
+name = "gap_82753E5C"
+
+[entrypoint.functions.0x827550EC]
+name = "gap_827550EC"
+
+[entrypoint.functions.0x827580D4]
+name = "gap_827580D4"
+
+[entrypoint.functions.0x82758484]
+name = "gap_82758484"
+
+[entrypoint.functions.0x8275F970]
+name = "gap_8275F970"
+
+[entrypoint.functions.0x827633C4]
+name = "gap_827633C4"
+
+[entrypoint.functions.0x827659D8]
+name = "gap_827659D8"
+
+[entrypoint.functions.0x82765B50]
+name = "gap_82765B50"
+
+[entrypoint.functions.0x82765CC8]
+name = "gap_82765CC8"
+
+[entrypoint.functions.0x82765D88]
+name = "gap_82765D88"
+
+[entrypoint.functions.0x827661A8]
+name = "gap_827661A8"
+
+[entrypoint.functions.0x82766AC4]
+name = "gap_82766AC4"
+
+[entrypoint.functions.0x8277BBA0]
+name = "gap_8277BBA0"
+
+[entrypoint.functions.0x8277ED44]
+name = "gap_8277ED44"
+
+[entrypoint.functions.0x82781374]
+name = "gap_82781374"
+
+[entrypoint.functions.0x82785F2C]
+name = "gap_82785F2C"
+
+[entrypoint.functions.0x82788B68]
+name = "gap_82788B68"
+
+[entrypoint.functions.0x827AFB98]
+name = "gap_827AFB98"
+
+[entrypoint.functions.0x827C5500]
+name = "gap_827C5500"
+
+[entrypoint.functions.0x827C5850]
+name = "gap_827C5850"
+
+[entrypoint.functions.0x827C5B40]
+name = "gap_827C5B40"
+
+[entrypoint.functions.0x827C8AA4]
+name = "gap_827C8AA4"
+
+[entrypoint.functions.0x827CA50C]
+name = "gap_827CA50C"
+
+[entrypoint.functions.0x827D484C]
+name = "gap_827D484C"
+
+[entrypoint.functions.0x827E07D8]
+name = "gap_827E07D8"
+
+[entrypoint.functions.0x827E093C]
+name = "gap_827E093C"
+
+[entrypoint.functions.0x827E2390]
+name = "gap_827E2390"
+
+[entrypoint.functions.0x827ED2AC]
+name = "gap_827ED2AC"
+
+[entrypoint.functions.0x827F4A30]
+name = "gap_827F4A30"
+
+[entrypoint.functions.0x8280DDFC]
+name = "gap_8280DDFC"
+
+[entrypoint.functions.0x8280E5CC]
+name = "gap_8280E5CC"
+
+[entrypoint.functions.0x82812AE8]
+name = "gap_82812AE8"
+
+[entrypoint.functions.0x828394E0]
+name = "gap_828394E0"
+
+[entrypoint.functions.0x82840FDC]
+name = "gap_82840FDC"
+
+[entrypoint.functions.0x82843058]
+name = "gap_82843058"
+
+[entrypoint.functions.0x82862168]
+name = "gap_82862168"
+
+[entrypoint.functions.0x828632F8]
+name = "gap_828632F8"
+
+[entrypoint.functions.0x828655DC]
+name = "gap_828655DC"
+
+[entrypoint.functions.0x82867358]
+name = "gap_82867358"
+
+[entrypoint.functions.0x8286B204]
+name = "gap_8286B204"
+
+[entrypoint.functions.0x82882EBC]
+name = "gap_82882EBC"
+
+[entrypoint.functions.0x82883014]
+name = "gap_82883014"
+
+[entrypoint.functions.0x82889A10]
+name = "gap_82889A10"
+
+[entrypoint.functions.0x828923E0]
+name = "gap_828923E0"
+
+[entrypoint.functions.0x828AEEF0]
+name = "gap_828AEEF0"
+
+[entrypoint.functions.0x828B2738]
+name = "gap_828B2738"
+
+[entrypoint.functions.0x82916B68]
+name = "gap_82916B68"
+
+[entrypoint.functions.0x82928994]
+name = "gap_82928994"
+
+[entrypoint.functions.0x82929268]
+name = "gap_82929268"
+
+
+# Run 3: indirect call targets inside gaps (a table of 0x30-byte functions at 0x8260F488, and 0x8239DAD8).
+[entrypoint.functions.0x8239DAD8]
+name = "indirect_8239DAD8"
+
+[entrypoint.functions.0x8260F4B8]
+name = "indirect_8260F4B8"
+
+[entrypoint.functions.0x8260F4E8]
+name = "indirect_8260F4E8"
+
+[entrypoint.functions.0x8260F518]
+name = "indirect_8260F518"
+
+[entrypoint.functions.0x8260F548]
+name = "indirect_8260F548"
+
+[entrypoint.functions.0x8260F578]
+name = "indirect_8260F578"
+
+[entrypoint.functions.0x8260F5A8]
+name = "indirect_8260F5A8"
+
+
+[entrypoint.functions.0x821B4304]
+name = "unresolved_target_821B4304"
+
+[entrypoint.functions.0x821B4378]
+name = "unresolved_target_821B4378"
+
+[entrypoint.functions.0x82215C00]
+name = "unresolved_target_82215C00"
+
+[entrypoint.functions.0x82215C08]
+name = "unresolved_target_82215C08"
+
+[entrypoint.functions.0x8228A6A0]
+name = "unresolved_target_8228A6A0"
+
+[entrypoint.functions.0x822E3604]
+name = "unresolved_target_822E3604"
+
+[entrypoint.functions.0x823495F0]
+name = "unresolved_target_823495F0"
+
+[entrypoint.functions.0x8234A88C]
+name = "unresolved_target_8234A88C"
+
+[entrypoint.functions.0x8236414C]
+name = "unresolved_target_8236414C"
+
+[entrypoint.functions.0x8236F564]
+name = "unresolved_target_8236F564"
+
+[entrypoint.functions.0x8237322C]
+name = "unresolved_target_8237322C"
+
+[entrypoint.functions.0x823B6714]
+name = "unresolved_target_823B6714"
+
+[entrypoint.functions.0x823B69C4]
+name = "unresolved_target_823B69C4"
+
+[entrypoint.functions.0x823BD1E4]
+name = "unresolved_target_823BD1E4"
+
+[entrypoint.functions.0x8243501C]
+name = "unresolved_target_8243501C"
+
+[entrypoint.functions.0x82435034]
+name = "unresolved_target_82435034"
+
+[entrypoint.functions.0x82435038]
+name = "unresolved_target_82435038"
+
+[entrypoint.functions.0x82435048]
+name = "unresolved_target_82435048"
+
+[entrypoint.functions.0x8243504C]
+name = "unresolved_target_8243504C"
+
+[entrypoint.functions.0x82435088]
+name = "unresolved_target_82435088"
+
+[entrypoint.functions.0x82435120]
+name = "unresolved_target_82435120"
+
+[entrypoint.functions.0x824351A0]
+name = "unresolved_target_824351A0"
+
+[entrypoint.functions.0x82436520]
+name = "unresolved_target_82436520"
+
+[entrypoint.functions.0x824561D4]
+name = "unresolved_target_824561D4"
+
+[entrypoint.functions.0x82459080]
+name = "unresolved_target_82459080"
+
+[entrypoint.functions.0x82464B48]
+name = "unresolved_target_82464B48"
+
+[entrypoint.functions.0x824853C4]
+name = "unresolved_target_824853C4"
+
+[entrypoint.functions.0x824BCAD4]
+name = "unresolved_target_824BCAD4"
+
+[entrypoint.functions.0x82519BCC]
+name = "unresolved_target_82519BCC"
+
+[entrypoint.functions.0x82562CB0]
+name = "unresolved_target_82562CB0"
+
+[entrypoint.functions.0x82601800]
+name = "unresolved_target_82601800"
+
+[entrypoint.functions.0x826950D8]
+name = "unresolved_target_826950D8"
+
+[entrypoint.functions.0x82705768]
+name = "unresolved_target_82705768"
+
+[entrypoint.functions.0x827114F0]
+name = "unresolved_target_827114F0"
+
+[entrypoint.functions.0x827659C8]
+name = "unresolved_target_827659C8"
+
+[entrypoint.functions.0x82765B40]
+name = "unresolved_target_82765B40"
+
+[entrypoint.functions.0x82765CB8]
+name = "unresolved_target_82765CB8"
+
+[entrypoint.functions.0x82765D78]
+name = "unresolved_target_82765D78"
+
+[entrypoint.functions.0x82785CDC]
+name = "unresolved_target_82785CDC"
+
+[entrypoint.functions.0x828126B4]
+name = "unresolved_target_828126B4"
+
+[entrypoint.functions.0x82866FF8]
+name = "unresolved_target_82866FF8"
+
+[entrypoint.functions.0x82916AB8]
+name = "unresolved_target_82916AB8"
+
+[entrypoint.functions.0x82916B58]
+name = "unresolved_target_82916B58"
+
+[entrypoint.functions.0x82928E44]
+name = "unresolved_target_82928E44"
+
+[entrypoint.functions.0x829292CC]
+name = "unresolved_target_829292CC"
+
+[entrypoint.functions.0x821B4360]
+name = "unresolved_target_821B4360"
+
+[entrypoint.functions.0x822E2DEC]
+name = "unresolved_target_822E2DEC"
+
+[entrypoint.functions.0x822E367C]
+name = "unresolved_target_822E367C"
+
+[entrypoint.functions.0x822E36AC]
+name = "unresolved_target_822E36AC"
+
+[entrypoint.functions.0x8236F510]
+name = "unresolved_target_8236F510"
+
+[entrypoint.functions.0x823731D8]
+name = "unresolved_target_823731D8"
+
+[entrypoint.functions.0x82455FA8]
+name = "unresolved_target_82455FA8"
+
+[entrypoint.functions.0x82916B28]
+name = "unresolved_target_82916B28"
+
+[entrypoint.functions.0x82916B30]
+name = "unresolved_target_82916B30"
+
+[entrypoint.functions.0x82928DA8]
+name = "unresolved_target_82928DA8"
+
+[entrypoint.functions.0x82928F54]
+name = "unresolved_target_82928F54"
+
+[entrypoint.functions.0x82928F8C]
+name = "unresolved_target_82928F8C"
+
+[entrypoint.functions.0x82928F9C]
+name = "unresolved_target_82928F9C"
+
+[entrypoint.functions.0x82928FA0]
+name = "unresolved_target_82928FA0"
+
+[entrypoint.functions.0x82928FC8]
+name = "unresolved_target_82928FC8"
+
+[entrypoint.functions.0x82928FD8]
+name = "unresolved_target_82928FD8"
+
+[entrypoint.functions.0x8292907C]
+name = "unresolved_target_8292907C"
+
+[entrypoint.functions.0x8292909C]
+name = "unresolved_target_8292909C"
+
+[entrypoint.functions.0x829290F4]
+name = "unresolved_target_829290F4"
+
+[entrypoint.functions.0x82929114]
+name = "unresolved_target_82929114"
+
+[entrypoint.functions.0x829291F0]
+name = "unresolved_target_829291F0"
+
+[entrypoint.functions.0x82929228]
+name = "unresolved_target_82929228"
+
+[entrypoint.functions.0x82929234]
+name = "unresolved_target_82929234"
+
+[entrypoint.functions.0x82929248]
+name = "unresolved_target_82929248"
+
+[entrypoint.functions.0x829292BC]
+name = "unresolved_target_829292BC"
+
+[entrypoint.functions.0x829292D4]
+name = "unresolved_target_829292D4"
+
+[entrypoint.functions.0x82455FF8]
+name = "unresolved_target_82455FF8"
+
+[entrypoint.functions.0x82456038]
+name = "unresolved_target_82456038"
+
+[entrypoint.functions.0x8245603C]
+name = "unresolved_target_8245603C"
+
+[entrypoint.functions.0x8245607C]
+name = "unresolved_target_8245607C"
+
+[entrypoint.functions.0x824560BC]
+name = "unresolved_target_824560BC"
+
+[entrypoint.functions.0x824560FC]
+name = "unresolved_target_824560FC"
+
+[entrypoint.functions.0x82456100]
+name = "unresolved_target_82456100"
+
+[entrypoint.functions.0x82456140]
+name = "unresolved_target_82456140"
+
+[entrypoint.functions.0x82456174]
+name = "unresolved_target_82456174"
+
+[entrypoint.functions.0x824561B8]
+name = "unresolved_target_824561B8"
+
+[entrypoint.functions.0x82916ABC]
+name = "unresolved_target_82916ABC"
+
+[entrypoint.functions.0x82456014]
+name = "unresolved_target_82456014"
+
+[entrypoint.functions.0x824560D8]
+name = "unresolved_target_824560D8"

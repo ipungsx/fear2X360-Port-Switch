@@ -4,7 +4,7 @@
 // matching Dead Space 2's PDB-named code. F.E.A.R. 2 has no such reference yet, so run 1 dumped nothing and every draw
 // was skipped ("VS not identified": a black screen with the game running and its sound playing). Jupiter EX loads its
 // shader libraries (Game\ShaderLibraries\ inside the archives) into memory and creates the shaders from there, so the
-// containers sit in guest memory, whole, as XenosRecomp reads them: flags 0x102A1100 (VS) or 0x102A1101 (PS),
+// containers sit in guest memory, whole, as XenosRecomp reads them: flags 0x102A1100 (pixel) or 0x102A1101 (vertex: bit 0 set, as XenosRecomp reads it),
 // virtualSize, physicalSize, then the constant table, definitions and microcode.
 //
 // While no library is loaded (or with fear2_shader_scan = true) a thread walks the committed, readable regions of
@@ -111,7 +111,8 @@ void ScanRange(rex::memory::Memory* memory, uint32_t low, uint64_t high, uint32_
         const uint32_t size = ContainerSize(host + i, length - i);
         if (!size) continue;
         ++found;
-        Write(host + i, size, (host[i + 3] & 1) != 0);
+        // Bit 0 clear is a pixel shader (XenosRecomp: isPixelShader = (flags & 1) == 0). Build 3 had it backwards.
+        Write(host + i, size, (host[i + 3] & 1) == 0);
       }
     }
     address = end > address ? end : address + page;

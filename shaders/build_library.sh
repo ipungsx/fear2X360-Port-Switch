@@ -44,8 +44,28 @@ clang++ -std=c++20 -O1 -I"$shaders" -I"$terceros/xxHash" \
 
 echo "== HLSL"
 rm -rf "$salida/hlsl" "$salida/spirv" "$salida/err"
-"$bin/ds_hlsl" "$entrada" "$salida/hlsl" "$shaders/XenosRecomp/shader_common.h" --saltos-lineales > "$salida/ds_hlsl.log"
-tail -1 "$salida/ds_hlsl.log"
+# One container per process, with a memory and time limit: a container read from guest memory by fear2_shader_scan.cpp
+# can be junk that happens to look like one, and one such made the translator grow to 6 GB and be killed.
+mkdir -p "$salida/hlsl"
+traducir() {
+  local f=$1 base tmp
+  base=$(basename "$f" .bin)
+  tmp=$(mktemp -d)
+  mkdir "$tmp/in" && ln -s "$f" "$tmp/in/"
+  if (ulimit -v 1500000; timeout 30 "$bin/ds_hlsl" "$tmp/in" "$tmp/out" "$shaders/XenosRecomp/shader_common.h" \
+        --saltos-lineales) > "$tmp/log" 2>&1; then
+    mv "$tmp"/out/* "$salida/hlsl/" 2>/dev/null || true
+    grep -v "^[0-9]* de [0-9]*" "$tmp/log" | sed "s/^/$base: /" | head -3
+  else
+    local rc=$?
+    echo "$base: not translated (exit $rc): $(grep -o 'rechazada: .*\|bad_alloc' "$tmp/log" | head -1)"
+  fi
+  rm -rf "$tmp"
+}
+export -f traducir
+export bin shaders salida
+ls "$entrada"/*.bin | xargs -P "$JOBS" -I{} bash -c 'traducir "$1"' _ {} > "$salida/ds_hlsl.log" 2>&1
+echo "$(ls "$salida"/hlsl/*.hlsl 2>/dev/null | wc -l) HLSL of $(ls "$entrada"/*.bin | wc -l) containers ($(grep -c 'not translated' "$salida/ds_hlsl.log") not translated)"
 
 echo "== SPIR-V"
 mkdir -p "$salida/spirv" "$salida/err"
