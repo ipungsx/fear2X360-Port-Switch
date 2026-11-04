@@ -7,12 +7,15 @@
 // containers sit in guest memory, whole, as XenosRecomp reads them: flags 0x102A1100 (pixel) or 0x102A1101 (vertex: bit 0 set, as XenosRecomp reads it),
 // virtualSize, physicalSize, then the constant table, definitions and microcode.
 //
-// While no library is loaded (or with fear2_shader_scan = true) a thread walks the committed, readable regions of
+// While shaders are still being collected (fear2_shader_scan, on by default: run 6 had the menu's shaders only, and
+// in the first level every wall and character was skipped, leaving its fire on black) a thread walks the committed, readable regions of
 // the guest heaps a few seconds after start and then periodically, and writes every container it has not written yet
 // to shaders_dump/{vs,ps}_<xxh3>.bin, the same names and hash the create hooks use, so tools/shaders.sh builds the
 // library from them unchanged. Read-only: it never touches the game's state.
 
 #include "fear2_shader_scan.h"
+
+#include "fear2_shaders.h"
 
 #include <rex/cvar.h>
 #include <rex/filesystem.h>
@@ -27,14 +30,16 @@
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
+#include <span>
 #include <thread>
 #include <unordered_set>
 
-REXCVAR_DEFINE_BOOL(fear2_shader_scan, false, "FEAR2",
+REXCVAR_DEFINE_BOOL(fear2_shader_scan, true, "FEAR2",
                     "Scan guest memory for shader containers even when the shader library is loaded (it always "
-                    "scans without one), writing the new ones to shaders_dump/.");
-REXCVAR_DEFINE_INT32(fear2_shader_scan_rounds, 40, "FEAR2",
-                     "How many times the memory scan runs (every 15 s after the first, at 8 s).")
+                    "scans without one), writing the ones the library lacks to shaders_dump/. On while the library "
+                    "is incomplete: run 6 found gameplay shaders the first, menu-time scan never saw.");
+REXCVAR_DEFINE_INT32(fear2_shader_scan_rounds, 120, "FEAR2",
+                     "How many times the memory scan runs (every 15 s after the first, at 8 s): 120 is half an hour.")
     .range(0, 1000);
 
 namespace fear2::shader_scan {
@@ -71,6 +76,8 @@ uint32_t ContainerSize(const uint8_t* p, size_t room) {
 void Write(const uint8_t* data, uint32_t size, bool pixel) {
   const uint64_t hash = XXH3_64bits(data, size);
   if (!g_seen.insert(hash).second) return;
+  // Already in the library: nothing to collect.
+  if (fear2::shaders::Global().PorContenedor(std::span<const uint8_t>(data, size))) return;
   char name[64];
   std::snprintf(name, sizeof(name), "%s_%016llx.bin", pixel ? "ps" : "vs", static_cast<unsigned long long>(hash));
   const auto path = g_dir / name;

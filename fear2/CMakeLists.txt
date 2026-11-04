@@ -64,7 +64,9 @@ target_include_directories(fear2 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../shaders 
 
 # The version (Homebrew Menu and the first lines of the log) and the commit it was built from, so a log a player sends
 # says which build made it. The commit is read when CMake configures (build_mac.sh RECONFIGURE=1 refreshes it).
-set(FEAR2_VERSION "0.0.1")
+# fear2/VERSION: 0.<build>.<fix>, raised with every NRO handed out (CHANGELOG.md says what each has).
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" FEAR2_VERSION LIMIT_COUNT 1)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION")
 execute_process(COMMAND git rev-parse --short=10 HEAD WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
                 OUTPUT_VARIABLE FEAR2_COMMIT OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
 execute_process(COMMAND git status --porcelain --untracked-files=no --ignore-submodules=all WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
@@ -78,8 +80,21 @@ target_compile_definitions(fear2 PRIVATE FEAR2_VERSION="${FEAR2_VERSION}" FEAR2_
 
 # Nintendo Switch: fear2.nro -> sdmc:/switch/fear2-nx/fear2-nx.nro, with game/ beside it (src/fear2_app.h).
 if(REXGLUE_PLATFORM_SWITCH)
+    # The icon carries the version (tools/make_icon.py); res/icon.jpg if Python or Pillow is missing.
+    set(FEAR2_ICON "${CMAKE_CURRENT_SOURCE_DIR}/res/icon.jpg")
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    if(Python3_FOUND)
+        execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/make_icon.py"
+                                "${FEAR2_VERSION}" "${CMAKE_CURRENT_BINARY_DIR}/icon.jpg"
+                        RESULT_VARIABLE FEAR2_ICON_RESULT OUTPUT_QUIET ERROR_QUIET)
+        if(FEAR2_ICON_RESULT EQUAL 0)
+            set(FEAR2_ICON "${CMAKE_CURRENT_BINARY_DIR}/icon.jpg")
+        endif()
+    endif()
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/make_icon.py")
     rexglue_switch_add_nro(fear2
         NAME "F.E.A.R. 2 NX"
         AUTHOR "fear2-nx contributors"
+        ICON "${FEAR2_ICON}"
         VERSION "${FEAR2_VERSION}")
 endif()
