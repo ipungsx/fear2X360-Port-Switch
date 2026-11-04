@@ -92,3 +92,8 @@ address) apply; `fear2_resolution` keeps the menu but its address is 0 until fou
   32-texel tile at the tile's window x and copies from x 32 of its EDRAM (texel 640). The renderer keys resolved
   textures by base, so the right half went to a texture nobody samples. Build 6 (`sdk-patches/0033`): a resolve to a
   base with no texture, inside one of the same pitch and height at a tile corner, is copied into that texture there.
+- Run 7 (0.7.0): loading the checkpoint stops at a `brk` in sub_826E3978 (switch case out of range), the same place
+  as run 4's crash, both with r1 = 7018EDF0. The index is read twice from r1+144 within a dozen instructions and the
+  second read is out of range after the first was checked: something else writes this stack. 0.8.0: guest stacks
+  get twice the requested size (minimum 64 KB) and 64 KB guards, and every stack range is logged, so a crash now
+  tells which thread's stack sits next to it.

@@ -1,0 +1,35 @@
+diff --git a/src/system/xthread.cpp b/src/system/xthread.cpp
+--- a/src/system/xthread.cpp
++++ b/src/system/xthread.cpp
+@@ -289,11 +289,20 @@
+   guest_thread->unk_17C = 1;
+ }
+ 
++REXCVAR_DEFINE_INT32(pila_invitado_factor, 2, "Kernel",
++                     "Guest thread stacks are this many times the size the game asks for (at least 64 KB), with 64 KB "
++                     "guards: F.E.A.R. 2 crashed on a stack slot another thread had written (fear2-nx run 7)")
++    .range(1, 8);
++
+ bool XThread::AllocateStack(uint32_t size) {
+   auto heap = memory()->LookupHeap(kStackAddressRangeBegin);
+ 
+   auto alignment = heap->page_size();
+-  auto padding = heap->page_size() * 2;  // Guard page size * 2
++  // Guards of at least 64 KB each: a frame larger than one guard page (stwu r1,-N with a big N) stepped over it into
++  // the stack below. And room to spare: the game's stack sizes were measured on the 360, not on this code.
++  const uint32_t pedido = size;
++  auto padding = std::max<uint32_t>(heap->page_size() * 2, 128 * 1024);
++  size = std::max<uint32_t>(size * uint32_t(REXCVAR_GET(pila_invitado_factor)), 64 * 1024);
+   size = rex::round_up(size, alignment);
+   auto actual_size = size + padding;
+ 
+@@ -310,6 +319,9 @@
+   stack_limit_ = address + (padding / 2);
+   stack_base_ = stack_limit_ + size;
+ 
++  REXLOG_INFO("[hilos] pila de invitado {:08X}-{:08X} ({} KB, pedidos {} KB)", stack_limit_, stack_base_, size >> 10,
++              pedido >> 10);
++
+   // Initialize the stack with junk
+   memory()->Fill(stack_alloc_base_, actual_size, 0xBE);
+ 

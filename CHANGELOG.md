@@ -2,6 +2,13 @@
 
 Every NRO handed out raises `fear2/VERSION` (0.<build>.<fix>); the Homebrew Menu icon shows it.
 
+## 0.8.0 (build 8)
+
+- Guest thread stacks twice the size the game asks for (at least 64 KB) with 64 KB guards
+  (`sdk-patches/0035`, cvar `pila_invitado_factor`): loading a checkpoint stopped at a trap in `sub_826E3978`, a
+  switch whose index read from the stack changed between two reads, so another thread was writing into that stack.
+  Each stack is logged (`[hilos]`).
+
 ## 0.7.0 (build 7)
 
 - Shader scan runs while playing (with the library loaded), for 30 minutes: the first level's walls and characters
