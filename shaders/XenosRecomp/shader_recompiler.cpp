@@ -233,6 +233,13 @@ void ShaderRecompiler::recompile(const VertexFetchInstruction& instr, uint32_t a
     case DeclUsage::TexCoord:
         print("tfetchTexcoord(g_SwappedTexcoords, ");
         break;
+    // A k_10_11_11 element arrives as its raw 32 bits in x (dibujos.cpp AtributoDe); decoded under the
+    // R11G11B10 specialization, passed through unchanged otherwise.
+    case DeclUsage::Normal:
+    case DeclUsage::Tangent:
+    case DeclUsage::Binormal:
+        print("tfetchR11G11B10(asuint(");
+        break;
     }
 
     print("i{}{}", USAGE_VARIABLES[uint32_t(findResult->second.usage)], uint32_t(findResult->second.usageIndex));
@@ -242,6 +249,11 @@ void ShaderRecompiler::recompile(const VertexFetchInstruction& instr, uint32_t a
 
     case DeclUsage::TexCoord:
         print(", {})", uint32_t(findResult->second.usageIndex));
+        break;
+    case DeclUsage::Normal:
+    case DeclUsage::Tangent:
+    case DeclUsage::Binormal:
+        out += "))";
         break;
     }
 
