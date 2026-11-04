@@ -3,7 +3,7 @@
 F.E.A.R. 2: Project Origin (Xbox 360) on the Nintendo Switch, natively. It is not an emulator: the game's PowerPC code
 is statically recompiled to C++ with [ReXGlue](https://github.com/rexglue/rexglue-sdk), built for the Switch as a
 homebrew NRO, and frames are drawn by a native deko3d renderer from the game's translated shaders. The repository is
-made from [ds3-nx](https://github.com/VasilkovND/ds3-nx), the Dead Space 3 port, and uses the same Switch fork of the
+made from [ds3-nx](https://github.com/VasilkovND/ds3-nx), the Dead Space 3 port, also using of the
 SDK ([rexglue-sdk-nx](https://github.com/nx-mod/rexglue-sdk-nx)).
 
 > [!NOTE]
