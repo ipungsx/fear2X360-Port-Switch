@@ -113,6 +113,9 @@ REXCVAR_DECLARE(bool, nfsmw_dk_borrado_color_aplazado);
 REXCVAR_DECLARE(bool, nfsmw_dk_borrado_z_aplazado);
 
 // Automatic data collection while the renderer is being brought up: nothing to press on the console.
+REXCVAR_DEFINE_BOOL(fear2_msaa_cuarto, false, "FEAR2",
+                    "Draw 4X-multisampled game draws scaled up onto the 1x surface they alias (Dead Space 2's quarter-rate "
+                    "trick). Off: every multisampled draw goes to its surface as 1x, as F.E.A.R. 2's tiled 2X scene needs.");
 REXCVAR_DEFINE_INT32(fear2_auto_captura_s, 5, "FEAR2",
                      "Cada cuantos segundos se guarda una captura reducida (640x360) en capturas/auto_NNNN.bmp; 0 = nunca");
 REXCVAR_DEFINE_INT32(fear2_auto_volcado_primero_s, 120, "FEAR2",
@@ -1323,7 +1326,11 @@ class RingGraphicsSystem final : public rex::system::IGraphicsSystem {
     rex::x360::PeticionDibujo request;
     request.registros = registers_.data();
     AliasScope alias(*this);
-    if (msaa) {
+    // F.E.A.R. 2 draws its whole scene 2X-multisampled in two 672x720 tiles (predicated tiling) and resolves each at
+    // 1x: scaling those draws up (the ds3-nx path below) put the scene at twice its height and run 4 showed its top
+    // half stretched over the screen. So a multisampled draw is drawn at 1x (samples as pixels) unless asked for.
+    const bool alias_msaa = msaa == 2 && REXCVAR_GET(fear2_msaa_cuarto);
+    if (alias_msaa) {
       // Direct3D's trick for quarter-rate passes (Dead Space 2's light stencil masks): the 1280x720 depth buffer
       // drawn as a 640x360 4x-multisampled surface over the same EDRAM, each pixel's four samples landing on 2x2
       // pixels. The renderer has no multisampling and keys targets by pitch, so the draw goes to the 1x surface
@@ -1342,10 +1349,8 @@ class RingGraphicsSystem final : public rex::system::IGraphicsSystem {
     ++enviados_;
     const bool drawn = destinos_->Dibujar(request);
     if (draw_tracing_) DrawTraceLine(drawn);
-    if (msaa) {
-      ++generacion_encuadre_;  // back to the mirror's for the next draw
-      ++msaa_draws_;
-    }
+    if (alias_msaa) ++generacion_encuadre_;  // back to the mirror's for the next draw
+    if (msaa) ++msaa_draws_;
   }
 
   // The register mirror with a multisampled surface turned into the 1x surface it aliases: 4X doubles width and

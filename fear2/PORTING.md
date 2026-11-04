@@ -80,3 +80,10 @@ address) apply; `fear2_resolution` keeps the menu but its address is 0 until fou
   so they just drop out. Result: 1,670 translated, 1,402 compiled; 147 of 151 VS and 243 of 301 PS covered; DKSH cache
   2,657 programs. Left: DXC errors from the translator (`tfetchND` overloads, brace balance in some jump layouts,
   undeclared sampler and interpolator names).
+- Run 4 (build 4 + library): **first picture**, at 40 FPS in the menu, but only the top half of the scene, stretched
+  to the full height. F.E.A.R. 2 draws its scene 2X-multisampled in two 672x720 tiles (predicated tiling: window
+  offset 0 and -608, resolves of 640x720 each); ds3-nx's renderer drew every multisampled draw scaled up onto the 1x
+  surface it aliases (Dead Space 2's 4X quarter-rate trick), which doubled the scene's height while the resolves read
+  it at 1x. Build 5: multisampled draws are drawn at 1x; the old scaling is behind `fear2_msaa_cuarto` (4X only).
+  Direct3D's own clears keep theirs. Also a trap in sub_826E3978 (a switch whose index, read twice from the same
+  stack slot, came back different the second time: another thread wrote this thread's stack). To watch.
