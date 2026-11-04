@@ -2,11 +2,18 @@
 
 Every NRO handed out raises `fear2/VERSION` (0.<build>.<fix>); the Homebrew Menu icon shows it.
 
+## 0.9.0 (build 9)
+
+- Fixes the crash while loading a checkpoint. The game's inflate (zlib) routine, `sub_826E3978`, had its block-type
+  switch recompiled with 2 of its 4 cases: the codegen's table detection took an unrelated `clrlwi` for the bound.
+  The first dynamic-Huffman block (type 2) hit the "case out of range" trap. The table is now given in
+  `fear2/codegen/names.toml` (`[[entrypoint.switch_tables]]`).
+
 ## 0.8.0 (build 8)
 
 - Guest thread stacks twice the size the game asks for (at least 64 KB) with 64 KB guards
   (`sdk-patches/0035`, cvar `pila_invitado_factor`): loading a checkpoint stopped at a trap in `sub_826E3978`, a
-  switch whose index read from the stack changed between two reads, so another thread was writing into that stack.
+  switch whose index read from the stack changed between two reads, which looked like another thread writing into that stack (it was not: see 0.9.0).
   Each stack is logged (`[hilos]`).
 
 ## 0.7.0 (build 7)

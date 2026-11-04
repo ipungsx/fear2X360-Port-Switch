@@ -97,3 +97,12 @@ address) apply; `fear2_resolution` keeps the menu but its address is 0 until fou
   second read is out of range after the first was checked: something else writes this stack. 0.8.0: guest stacks
   get twice the requested size (minimum 64 KB) and 64 KB guards, and every stack range is logged, so a crash now
   tells which thread's stack sits next to it.
+- Run 8 (0.8.0): same trap, now with r1 = 7026EDF0 at the top of its 512 KB stack, so not a neighbour's overflow.
+  The `brk` is shared by two traps (GCC merges them) and x4 = 8 shows the first switch was in range: the trap came
+  from the second, `switch (r7)` at bctr 826E4A3C, the inflate block type (btype = bits & 3). Its table has 4
+  entries (826E4A50/60/78/88) after `cmplwi r8,3`; codegen kept 2, because the scan back from the bctr went past the
+  block's start to `clrlwi r7,r8,31` (a 1-bit mask on the same register) and took it as a definitive bound. A
+  dynamic-Huffman block (type 2) traps. 0.9.0 gives the table in names.toml. Of the game's 502 switches only this one
+  disagrees with its bounds check (two others are fallback entries that start mid-function; their parent's switch is
+  whole). The detection itself (FunctionScanner bounds: a clrlwi beyond a found cmpli) is to be fixed in the host
+  rexglue. 0.8.0's larger stacks are kept: harmless, and the `[hilos]` lines are useful.

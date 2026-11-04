@@ -1105,3 +1105,11 @@ name = "unresolved_target_82456014"
 
 [entrypoint.functions.0x824560D8]
 name = "unresolved_target_824560D8"
+
+# The game's inflate (zlib), sub_826E3978: the block type switch (btype = bits & 3, cmplwi r8,3) has 4 entries, but
+# the table detection walked back past the block into an unrelated `clrlwi r7,r8,31` and kept 2. A dynamic-Huffman
+# block (type 2) then hit the "case out of range" trap while a checkpoint loaded (runs 4, 7 and 8).
+[[entrypoint.switch_tables]]
+address = 0x826E4A3C
+register = 7
+labels = [0x826E4A50, 0x826E4A60, 0x826E4A78, 0x826E4A88]
