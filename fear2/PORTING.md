@@ -87,3 +87,8 @@ address) apply; `fear2_resolution` keeps the menu but its address is 0 until fou
   it at 1x. Build 5: multisampled draws are drawn at 1x; the old scaling is behind `fear2_msaa_cuarto` (4X only).
   Direct3D's own clears keep theirs. Also a trap in sub_826E3978 (a switch whose index, read twice from the same
   stack slot, came back different the second time: another thread wrote this thread's stack). To watch.
+- Run 5 (build 5): full height now, but only the left half of the screen. The second tile's resolve goes to the
+  first one's base moved by 0x13000, the tiled offset of texel (608, 0) at pitch 1280: D3D moves the base to the
+  32-texel tile at the tile's window x and copies from x 32 of its EDRAM (texel 640). The renderer keys resolved
+  textures by base, so the right half went to a texture nobody samples. Build 6 (`sdk-patches/0033`): a resolve to a
+  base with no texture, inside one of the same pitch and height at a tile corner, is copied into that texture there.

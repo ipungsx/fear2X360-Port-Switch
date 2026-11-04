@@ -1,0 +1,84 @@
+diff --git a/include/rex/x360/deko/render.h b/include/rex/x360/deko/render.h
+index 9dfbef1..ba081e1 100644
+--- a/include/rex/x360/deko/render.h
++++ b/include/rex/x360/deko/render.h
+@@ -513,6 +513,7 @@ class RenderDk final : public DestinosNativos {
+   std::map<std::tuple<uint32_t, uint32_t, uint32_t, uint32_t>, Resuelta> resueltas_otras_;
+   static constexpr uint32_t kOtrasPorBase = 6;
+   uint64_t uso_resueltas_ = 0;
++  uint32_t avisos_esquina_ = 0;  // resolves found inside another texture (Copiar), logged
+   // Read-backs: kBytesLecturaRanura per work slot in one CPU-cached, GPU-uncached block
+   std::vector<LecturasRanura> lecturas_;
+   DkMemBlock lectura_bloque_ = nullptr;
+diff --git a/src/x360/deko/destinos.cpp b/src/x360/deko/destinos.cpp
+index e75f216..dc5fa47 100644
+--- a/src/x360/deko/destinos.cpp
++++ b/src/x360/deko/destinos.cpp
+@@ -951,6 +951,19 @@ ImagenDk* RenderDk::DestinoProfundidad(uint32_t base, uint32_t formato, uint32_t
+   return &nueva;
+ }
+ 
++namespace {
++// log2 of the bytes per texel of a resolve's destination format (RB_COPY_DEST_INFO copy_dest_format).
++uint32_t BytesFormatoCopiaLog2(uint32_t formato) {
++  switch (formato) {
++    case 2: return 0;                                   // k_8
++    case 3: case 4: case 5: case 15: case 24: case 30: return 1;  // 1_5_5_5, 5_6_5, 6_5_5, 4_4_4_4, 16, 16_FLOAT
++    case 26: case 32: case 37: return 3;                // 16_16_16_16, its FLOAT, 32_32_FLOAT
++    case 38: return 4;                                  // 32_32_32_32_FLOAT
++    default: return 2;
++  }
++}
++}  // namespace
++
+ RenderDk::Resuelta* RenderDk::ObtenerResuelta(uint32_t base, uint32_t ancho, uint32_t alto, uint32_t formato,
+                                               bool intercambio_rb, bool profundidad) {
+   if (!ancho || !alto) {
+@@ -1216,9 +1229,45 @@ bool RenderDk::Copiar(const RegistrosCopia& reg) {
+       // nfsmw_resolucion_interna = escena_960x540 the 240-wide bloom lived in a 256-wide texture and the bloom,
+       // shadows and reflections came out shifted to the left). At 1280x720 every resolved width is a multiple of 32.
+       const uint32_t ancho_resolve = uint32_t(x1 - x0);
+-      const uint32_t ancho_textura =
++      uint32_t ancho_textura =
+           x0 == 0 && ancho_resolve < pitch_destino && ancho_resolve + 32 > pitch_destino ? ancho_resolve : pitch_destino;
+-      resuelta = ObtenerResuelta(base & 0x1FFFFFFF, ancho_textura, alto_destino, formato_destino,
++      // F.E.A.R. 2's tiled scene (predicated tiling): the second 672-wide tile is resolved with the base moved to
++      // the 32-texel tile at its window's x (608) and the rectangle from x 32 of its own EDRAM, which is texel 640 of
++      // the texture at the first tile's base. With no texture at this base, one with the same pitch and height below
++      // it that has this base at a tile corner is that texture: the copy lands there, shifted by that corner.
++      if (!capa && !resueltas_.count(base_resuelta)) {
++        const uint32_t log2_bytes = BytesFormatoCopiaLog2(formato_destino);
++        const uint32_t tamano = pitch_destino * ((alto_destino + 31) & ~31u) << log2_bytes;
++        for (const auto& [otra, r] : resueltas_) {
++          if (otra >= base_resuelta || base_resuelta - otra >= tamano || r.imagen.alto != alto_destino ||
++              r.formato_guest != formato_destino) {
++            continue;
++          }
++          const int32_t delta = int32_t(base_resuelta - otra);
++          bool hallada = false;
++          for (uint32_t ty = 0; ty < (alto_destino + 31) / 32 && !hallada; ++ty) {
++            for (uint32_t tx = 0; tx < pitch_destino / 32; ++tx) {
++              if (rex::x360::DesplazamientoMosaico2D(int32_t(tx * 32), int32_t(ty * 32), pitch_destino, log2_bytes) ==
++                  delta) {
++                dx += tx * 32;
++                dy += ty * 32;
++                hallada = true;
++                break;
++              }
++            }
++          }
++          if (hallada) {
++            base_resuelta = otra;
++            ancho_textura = r.imagen.ancho;
++            if (avisos_esquina_++ < 4) {
++              REXLOG_INFO("[deko3d] resolve a {:08X}: dentro de la textura {:08X} en ({}, {})", base & 0x1FFFFFFF,
++                          otra, dx, dy);
++            }
++            break;
++          }
++        }
++      }
++      resuelta = ObtenerResuelta(base_resuelta, ancho_textura, alto_destino, formato_destino,
+                                  (info_destino >> 24) & 0x1, false);
+     }
+     if (resuelta) {
