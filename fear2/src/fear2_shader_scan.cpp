@@ -34,7 +34,7 @@
 #include <thread>
 #include <unordered_set>
 
-REXCVAR_DEFINE_BOOL(fear2_shader_scan, true, "FEAR2",
+REXCVAR_DEFINE_BOOL(fear2_shader_scan, false, "FEAR2",  // off since 0.13: a scan takes 8-9 s of a core every 15 s
                     "Scan guest memory for shader containers even when the shader library is loaded (it always "
                     "scans without one), writing the ones the library lacks to shaders_dump/. On while the library "
                     "is incomplete: run 6 found gameplay shaders the first, menu-time scan never saw.");

@@ -684,7 +684,7 @@ void ShaderRecompiler::recompile(const AluInstruction& instr)
             {
                 auto findResult = interpolators.find(instr.vectorDest);
                 if (findResult == interpolators.end())
-                    throw std::runtime_error("exportacion de vertices sin interpolador declarado");
+                    throw std::runtime_error(fmt::format("exportacion de vertices sin interpolador declarado @r{}", uint32_t(instr.vectorDest)));
                 exportRegister = findResult->second;
                 break;
             }

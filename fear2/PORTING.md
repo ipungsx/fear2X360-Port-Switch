@@ -127,3 +127,10 @@ address) apply; `fear2_resolution` keeps the menu but its address is 0 until fou
   mostly containers whose microcode the scan found overwritten; 0.12.0 writes the live microcode of what it cannot
   identify (live_*.bin) and fear2/tools/graft_live.py joins it to the table the translator accepts. The library
   passed ds_shader_library's 4,096-shader limit (now 16,384). Settings menu rewritten for F.E.A.R. 2.
+- Run 12 (0.12.0): still 3.07 M draws per 10 s without a VS and 298k emulated clears, but only three microcodes are
+  behind them (PS n-1: depth passes). The live dump wrote 5: two VS (24, 27 words) and a PS were grafted to tables
+  of their size; the 258-word skinned VS and a 15-word one have no container of their size in 10,548, so
+  graft_live.py synthesizes one: an empty XDK constant table, no definitions (D3D uploads the literals with the
+  constants), inputs added one per "FETCH sin elemento" the translator reports (generic usages; the renderer reads
+  format and offset from the live fetch) and outputs per "sin interpolador @rN". 0.13.0 also turns the memory scan
+  off by default.

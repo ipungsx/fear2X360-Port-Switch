@@ -2,6 +2,16 @@
 
 Every NRO handed out raises `fear2/VERSION` (0.<build>.<fix>); the Homebrew Menu icon shows it.
 
+## 0.13.0 (build 13)
+
+- The last unidentified vertex shaders: three microcodes made the 3 million draws per 10 s without a VS. Two were
+  joined to their tables (`graft_live.py`); the 258-word skinned depth-pass shader has no container anywhere in the
+  dumps, so a container is synthesized for it (empty constant table, one input per fetch, one output per export, as
+  the translator asks). That pass lays down the scene's depth: without it walls let the next room through and the gun
+  showed only its lighting layers.
+- Memory scan off by default (`fear2_shader_scan`): each round took 8-9 s of a core. Unknown live microcode is still
+  written (once per shader, no cost).
+
 ## 0.12.0 (build 12)
 
 - Walls seen through and the gun and hands transparent: a multisampled draw whose vertex shader was not identified
