@@ -64,8 +64,8 @@ traducir() {
 }
 export -f traducir
 export bin shaders salida
-ls "$entrada"/*.bin | xargs -P "$JOBS" -I{} bash -c 'traducir "$1"' _ {} > "$salida/ds_hlsl.log" 2>&1
-echo "$(ls "$salida"/hlsl/*.hlsl 2>/dev/null | wc -l) HLSL of $(ls "$entrada"/*.bin | wc -l) containers ($(grep -c 'not translated' "$salida/ds_hlsl.log") not translated)"
+ls "$entrada"/[vp]s_*.bin | xargs -P "$JOBS" -I{} bash -c 'traducir "$1"' _ {} > "$salida/ds_hlsl.log" 2>&1
+echo "$(ls "$salida"/hlsl/*.hlsl 2>/dev/null | wc -l) HLSL of $(ls "$entrada"/[vp]s_*.bin | wc -l) containers ($(grep -c 'not translated' "$salida/ds_hlsl.log") not translated)"
 
 echo "== SPIR-V"
 mkdir -p "$salida/spirv" "$salida/err"

@@ -15,5 +15,10 @@ DUMP="$OUT/shaders_dump"
 # The variants the console compiled in the background in earlier sessions (tools/dksh_variants.py) go in the cache too.
 VARIANTS="$ROOT/fear2/dksh_variants.txt"
 [ -f "$VARIANTS" ] || : > "$VARIANTS"
+# Live microcode the NRO could not identify (live_*.bin): joined to the constant tables whose own microcode the scan
+# found overwritten (tools/graft_live.py), with the translator built by the previous run.
+if ls "$DUMP"/live_*.bin >/dev/null 2>&1 && [ -x "$OUT/shaders/bin/ds_hlsl" ]; then
+  python3 "$ROOT/fear2/tools/graft_live.py" "$DUMP" "$OUT/shaders/bin/ds_hlsl" "$ROOT/shaders/XenosRecomp/shader_common.h"
+fi
 DKSH=1 VARIANTES="$VARIANTS" "$ROOT/shaders/build_library.sh" "$DUMP" "$OUT/shaders"
 ls -la "$OUT/shaders/fear2_shaders.dslib" "$OUT/shaders/shadercache_dksh.bin"

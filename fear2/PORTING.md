@@ -120,3 +120,10 @@ address) apply; `fear2_resolution` keeps the menu but its address is 0 until fou
   0x13000) made a texture of its own; the tile-corner search now serves depth resolves too (sdk-patches/0038).
   (3) Choppy sound: 150-450 audout requests per 10 s found no data with the CPU at ~270% of 3 cores; 20 frames
   queued. 2.2 M draws per 10 s still have no VS (all have a PS).
+- Run 11 (0.11.0): skinning fixed. Left: transparent gun and hands, walls seen through. Cause: EmulateClear took any
+  multisampled draw without an identified VS and with the window scissor at 8192 for Direct3D's clear (a Dead Space
+  rule); F.E.A.R. 2's whole scene is multisampled, so its unidentified draws became ~1,000 full-surface depth and
+  color clears per frame (325k per 10 s). Now only a rect list is (Direct3D's clear shape). The unidentified VS are
+  mostly containers whose microcode the scan found overwritten; 0.12.0 writes the live microcode of what it cannot
+  identify (live_*.bin) and fear2/tools/graft_live.py joins it to the table the translator accepts. The library
+  passed ds_shader_library's 4,096-shader limit (now 16,384). Settings menu rewritten for F.E.A.R. 2.

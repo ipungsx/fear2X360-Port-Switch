@@ -10,12 +10,16 @@
 #include "ds_shader_library.h"
 
 #include <algorithm>
+#include <cstdio>
 #include <cstring>
+#include <filesystem>
+#include <vector>
 #include <exception>
 #include <map>
 #include <mutex>
 #include <unordered_map>
 
+#include <rex/filesystem.h>
 #include <rex/logging.h>
 #include <rex/memory/utils.h>
 #include <rex/system/xmemory.h>
@@ -325,6 +329,32 @@ void Biblioteca::RegistrarObjeto(rex::memory::Memory* memoria, uint32_t objeto, 
   }
 }
 
+// The live microcode of a shader the library does not have, as the GPU loads it: shaders_dump/live_{vs,ps}_<hash>.bin,
+// "LIVE", a word count and the words big-endian (as in a container's physical part). Many containers the memory scan
+// finds have their microcode overwritten already (the game frees the file buffer once the shader is created), so the
+// scan gets their constant tables but not their code; tools/graft_live.py joins this code to the right table offline.
+// Run 11: a quarter of the draws (2.85 M per 10 s) had no VS for that reason: the gun and hands drawn by their light
+// passes only (transparent), walls missing. Once per shader, at most 4000 files.
+static void EscribirViva(bool vertices, uint64_t huella, std::span<const uint32_t> microcodigo) {
+  static uint32_t escritas = 0;
+  if (escritas >= 4000 || microcodigo.empty()) return;
+  ++escritas;
+  std::error_code ec;
+  const auto carpeta = rex::filesystem::GetExecutableFolder() / "shaders_dump";
+  std::filesystem::create_directories(carpeta, ec);
+  char nombre[64];
+  std::snprintf(nombre, sizeof(nombre), "live_%s_%016llx.bin", vertices ? "vs" : "ps",
+                static_cast<unsigned long long>(huella));
+  FILE* f = std::fopen((carpeta / nombre).string().c_str(), "wb");
+  if (!f) return;
+  std::vector<uint32_t> be(microcodigo.size() + 2);
+  be[0] = __builtin_bswap32(0x4C495645u);  // "LIVE"
+  be[1] = __builtin_bswap32(uint32_t(microcodigo.size()));
+  for (size_t i = 0; i < microcodigo.size(); ++i) be[i + 2] = __builtin_bswap32(microcodigo[i]);
+  std::fwrite(be.data(), 4, be.size(), f);
+  std::fclose(f);
+}
+
 const EntradaShader* Biblioteca::Identificar(bool vertices, uint32_t fisica,
                                              std::span<const uint32_t> microcodigo) {
   Datos& d = *datos_;
@@ -433,6 +463,7 @@ const EntradaShader* Biblioteca::Identificar(bool vertices, uint32_t fisica,
       }
     }
     d.por_microcodigo.emplace(huella, elegido);
+    if (!elegido) EscribirViva(vertices, huella, microcodigo);
     if (!elegido && d.avisos_cargas++ < kMaxAvisos) {
       REXLOG_WARN("[shaders] unknown {} load: {} words at {:08X}", vertices ? "VS" : "PS", microcodigo.size(),
                   fisica);

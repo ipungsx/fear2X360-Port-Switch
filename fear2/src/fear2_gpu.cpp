@@ -31,6 +31,7 @@
 #include <array>
 #include <atomic>
 #include <chrono>
+#include <thread>
 #include <condition_variable>
 #include <cstring>
 #include <iterator>
@@ -113,6 +114,10 @@ REXCVAR_DECLARE(bool, nfsmw_dk_borrado_color_aplazado);
 REXCVAR_DECLARE(bool, nfsmw_dk_borrado_z_aplazado);
 
 // Automatic data collection while the renderer is being brought up: nothing to press on the console.
+REXCVAR_DEFINE_INT32(fear2_fps_tope, 0, "FEAR2",
+                     "Frame rate cap at the swap (options menu): 0 = the game's own (45, autoexec.cfg MaxFPS), else 30 "
+                     "or 40. Even frame times; the CPU time left over goes to the game's audio and streaming.")
+    .range(0, 60);
 REXCVAR_DEFINE_BOOL(fear2_msaa_cuarto, false, "FEAR2",
                     "Draw 4X-multisampled game draws scaled up onto the 1x surface they alias (Dead Space 2's quarter-rate "
                     "trick). Off: every multisampled draw goes to its surface as 1x, as F.E.A.R. 2's tiled 2X scene needs.");
@@ -753,6 +758,7 @@ class RingGraphicsSystem final : public rex::system::IGraphicsSystem {
             }
           }
           destinos_->Presentar(presenter_.get(), rex::x360::LeerTexturaSwap(registers_.data()), 1280, 720);
+          LimitarFotogramas();
           if (REXCVAR_GET(switch_omitir_pedido)) {
             REXCVAR_SET(switch_omitir_pedido, false);
             skip_mode_ = ((skip_mode_ ? skip_mode_ : skip_resume_) + 1) % kSkipModes;
@@ -1246,7 +1252,13 @@ class RingGraphicsSystem final : public rex::system::IGraphicsSystem {
         Register(g::XE_GPU_REG_RB_COLOR_MASK) == 0xFFFF && IsClearVertexShader()) {
       rect_clear = true;
     }
-    if (!vs_ && ((msaa && (Register(g::XE_GPU_REG_PA_SC_WINDOW_SCISSOR_BR) & 0x3FFF) >= 0x2000) || rect_clear)) {
+    // Multisampled, only Direct3D's own clear shape either: a rect list. F.E.A.R. 2 draws its whole scene 2X
+    // multisampled with the window scissor at 8192, so every real draw whose VS was not identified was taken for a
+    // clear: about 1,000 full-surface clears of depth and color per frame (run 11: 325k per 10 s), which wiped the
+    // depth between passes (walls seen through, the gun drawn only by its light passes) and loaded the GPU.
+    const bool msaa_clear = msaa && (initiator & 0x3F) == 8 &&
+                            (Register(g::XE_GPU_REG_PA_SC_WINDOW_SCISSOR_BR) & 0x3FFF) >= 0x2000;
+    if (!vs_ && (msaa_clear || rect_clear)) {
       if (draw_tracing_) DrawTraceLine(true, "Direct3D clear, emulated");
       EmulateClear(msaa);
       return;
@@ -1803,6 +1815,26 @@ class RingGraphicsSystem final : public rex::system::IGraphicsSystem {
   };
 
   static constexpr uint32_t kTraceMaxLines = 400;
+
+  // fear2_fps_tope: the ring waits at each swap until a frame interval has passed since the previous one; the game's
+  // next frame waits on the ring. A late frame moves the schedule instead of being followed by short ones.
+  void LimitarFotogramas() {
+    const int32_t tope = REXCVAR_GET(fear2_fps_tope);
+    if (tope <= 0) {
+      siguiente_fotograma_ = {};
+      return;
+    }
+    using reloj = std::chrono::steady_clock;
+    const auto intervalo = std::chrono::nanoseconds(1000000000LL / tope);
+    const auto ahora = reloj::now();
+    if (siguiente_fotograma_ == reloj::time_point{} || ahora > siguiente_fotograma_ + intervalo) {
+      siguiente_fotograma_ = ahora + intervalo;
+      return;
+    }
+    if (ahora < siguiente_fotograma_) std::this_thread::sleep_until(siguiente_fotograma_);
+    siguiente_fotograma_ += intervalo;
+  }
+  std::chrono::steady_clock::time_point siguiente_fotograma_{};
 
   void FrameTraceSwap() {
     const auto now = Clock::now();

@@ -23,7 +23,7 @@ namespace ds {
 namespace {
 constexpr std::array<uint8_t, 8> kFirma{'D','S','2','S','P','V',0,0};
 constexpr size_t kMaxArchivo = 64 * 1024 * 1024;
-constexpr size_t kMaxShaders = 4096;
+constexpr size_t kMaxShaders = 16384;  // F.E.A.R. 2 passed 4096 (run 11 dump: 4,464)
 constexpr size_t kMaxOriginal = 64 * 1024;
 constexpr size_t kMaxSpirv = 4 * 1024 * 1024;
 

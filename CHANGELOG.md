@@ -2,6 +2,19 @@
 
 Every NRO handed out raises `fear2/VERSION` (0.<build>.<fix>); the Homebrew Menu icon shows it.
 
+## 0.12.0 (build 12)
+
+- Walls seen through and the gun and hands transparent: a multisampled draw whose vertex shader was not identified
+  was taken for a Direct3D clear when its window scissor covered the surface, and F.E.A.R. 2 draws its whole scene
+  multisampled, so about 1,000 full-surface clears of depth and color ran each frame. Only Direct3D's clear shape (a
+  rect list) is taken for one now. Also a large GPU saving.
+- Settings menu (ZL + ZR + Minus): frame rate cap (the game's 45, 40 or 30), texture filtering (trilinear or 2x to 16x
+  anisotropic), FPS counter, handheld GPU clock (307, 384, 460 MHz), audio buffer (53, 107, 160 ms), vibration. Kept in
+  `fear2_opciones.txt` beside the NRO.
+- Shaders the library lacks are written from what the GPU loads (`shaders_dump/live_*.bin`) and joined offline to the
+  constant tables whose own microcode the memory scan found overwritten (`fear2/tools/graft_live.py`).
+- Shader library: 8,522 containers, 4,465 compiled; its limit raised from 4,096 to 16,384 shaders.
+
 ## 0.11.0 (build 11)
 
 - Skinned models (characters, hands and weapons, vehicles): blend indices are float inputs now (`sdk-patches/0037`).
