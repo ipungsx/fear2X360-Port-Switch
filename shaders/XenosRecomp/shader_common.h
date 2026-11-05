@@ -86,7 +86,8 @@ struct NfsmwBloquePs { float4 v[224]; };
 // The 1/size pairs of the 16 sampler registers end at byte 360 + 16 * 8 = 488, past the 23 float4 below: NVK reads
 // beyond the declared array, Mesa's GLSL front end in uam rejects a constant index past it. 31 float4 = 496 bytes,
 // the size the deko3d renderer binds.
-struct NfsmwBloqueCompartidas { float4 v[31]; };
+// 40 float4 since F.E.A.R. 2: bytes 512-639 hold the 32 loop constants (render.h kPalabrasCompartidas).
+struct NfsmwBloqueCompartidas { float4 v[40]; };
 [[vk::binding(0, 4)]] ConstantBuffer<NfsmwBloqueVs> g_UboVertex;
 [[vk::binding(1, 4)]] ConstantBuffer<NfsmwBloquePs> g_UboPixel;
 [[vk::binding(2, 4)]] ConstantBuffer<NfsmwBloqueCompartidas> g_UboCompartidas;
@@ -106,6 +107,10 @@ struct NfsmwBloqueCompartidas { float4 v[31]; };
 // The first vertex index of the draw (the renderer's vmin): SV_VertexID counts from it. Vertex shaders that read the
 // Xenos vertex index (r0.x) add it back. Byte 488, after the 1/size pairs.
 #define g_IndiceBase               DS_COMPARTIDA_UINT(488)
+// Loop constant N (SHADER_CONSTANT_LOOP_N: count, start, step in bytes 0-2) as the int4 a declared iN would be, for
+// loops whose count the constant table leaves out. N is always a constant.
+#define DS_BUCLE(N) int4(DS_COMPARTIDA_UINT(512 + (N) * 4) & 0xFF, (DS_COMPARTIDA_UINT(512 + (N) * 4) >> 8) & 0xFF, \
+                         int(DS_COMPARTIDA_UINT(512 + (N) * 4) << 8) >> 24, 0)
 
 // deko3d: there is no specialization at bind time; the SDK (rex::deko3d::SpirvAGlsl) gives this constant its value before
 // uam compiles, and one DKSH is made per (shader, value).

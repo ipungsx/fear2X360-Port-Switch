@@ -2,6 +2,14 @@
 
 Every NRO handed out raises `fear2/VERSION` (0.<build>.<fix>); the Homebrew Menu icon shows it.
 
+## 0.10.0 (build 10)
+
+- Shader library from the first level's dump (4,275 containers): 2,422 shaders compiled, up from 1,402.
+- Translator fixes for F.E.A.R. 2's shaders: vector predicate pushes and MAXA on single components; light volumes
+  declared 2D but fetched 3D; 1D fetches as a row of a 2D texture; samplers missing from the constant table bound by
+  register; loop counts missing from the constant table read from the GPU's loop constants.
+- The 32 loop constants are passed to shaders in the shared constant block (`sdk-patches/0036`, 40 float4 now).
+
 ## 0.9.0 (build 9)
 
 - Fixes the crash while loading a checkpoint. The game's inflate (zlib) routine, `sub_826E3978`, had its block-type

@@ -106,3 +106,11 @@ address) apply; `fear2_resolution` keeps the menu but its address is 0 until fou
   disagrees with its bounds check (two others are fallback entries that start mid-function; their parent's switch is
   whole). The detection itself (FunctionScanner bounds: a clrlwi beyond a found cmpli) is to be fixed in the host
   rexglue. 0.8.0's larger stacks are kept: harmless, and the `[hilos]` lines are useful.
+- Run 9 (0.9.0): checkpoint loads; the first level plays with most of the world black: 2.36 M draws skipped without
+  a VS and 1.9 M without a PS per 10 s. Its scan wrote 2,456 containers. Correction to run 3's note: grouping by the
+  virtual part (constant tables) undercounts, since many shaders share one table; the copies whose microcode was
+  reused are recognised by fetches at addresses past their code instead (335 of the 348 decoded FETCH rejections).
+  0.10.0: library from 4,275 containers, 2,422 compiled, after translator fixes (PRED_SET*_PUSHv and MAXAv operands,
+  3D and 1D fetches on 2D-declared samplers, undeclared samplers, undeclared loop counts from SHADER_CONSTANT_LOOP_*
+  passed in the shared block, sdk-patches/0036). The rest of the DXC failures are mostly broken copies (garbage
+  control flow closing main early).

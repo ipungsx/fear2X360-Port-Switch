@@ -1,0 +1,49 @@
+diff --git a/include/rex/x360/deko/render.h b/include/rex/x360/deko/render.h
+--- a/include/rex/x360/deko/render.h
++++ b/include/rex/x360/deko/render.h
+@@ -768,11 +768,13 @@
+   DkGpuAddr bloque_vs_ = 0, bloque_ps_ = 0, bloque_compartidas_ = 0;
+   std::array<uint32_t, 1024> sombra_vs_{};  // 256 registers
+   std::array<uint32_t, 896> sombra_ps_{};   // 224 registers
+-  std::array<uint32_t, 128> sombra_compartidas_{};
++  std::array<uint32_t, 192> sombra_compartidas_{};  // kBloqueCompartidas (768 bytes)
+   uint64_t bloque_vs_generacion_ = UINT64_MAX, bloque_ps_generacion_ = UINT64_MAX;
+   uint32_t bloque_vs_cubierto_ = 0, bloque_ps_cubierto_ = 0;  // bytes compared at that generation
+   uint64_t registros_empujados_ = 0, empujes_ = 0, informe_registros_empujados_ = 0, informe_empujes_ = 0;
+-  static constexpr uint32_t kPalabrasCompartidas = 124;  // 31 float4: what the deko3d library declares
++  // 40 float4: what the deko3d library declares. Words 128-159: the 32 loop constants (SHADER_CONSTANT_LOOP_00-31),
++  // for shaders whose constant table leaves its loop counts out (F.E.A.R. 2).
++  static constexpr uint32_t kPalabrasCompartidas = 160;
+   uint32_t compartidas_previas_[kPalabrasCompartidas] = {};
+   DkGpuAddr compartidas_gpu_ = 0;
+   uint64_t compartidas_trabajo_ = UINT64_MAX;
+diff --git a/src/x360/deko/dibujos.cpp b/src/x360/deko/dibujos.cpp
+--- a/src/x360/deko/dibujos.cpp
++++ b/src/x360/deko/dibujos.cpp
+@@ -130,7 +130,7 @@
+ constexpr uint32_t kMaxVerticesPorDibujo = uint32_t(1) << 20;
+ constexpr uint32_t kUboBytesVs = 256 * 16;
+ constexpr uint32_t kUboBytesPs = 224 * 16;
+-constexpr uint32_t kUboBytesCompartidas = 31 * 16;
++constexpr uint32_t kUboBytesCompartidas = 40 * 16;  // render.h kPalabrasCompartidas
+ constexpr uint32_t kTodasLasSalidas = ~0u;
+ 
+ // The 16-byte registers of [desde, hasta) (bytes) that differ from `sombra` are pushed into the block at `bloque` and
+@@ -1611,6 +1611,8 @@
+   // vertex -vmin for indices; the index offset for auto-indexed draws), so SV_VertexID counts from it, and the vertex
+   // shaders that read the Xenos vertex index (r0.x: Dead Space 2's particles) add it back.
+   compartidas[122] = vmin;
++  // The loop constants (count, start, step in bytes 0-2), read by shaders whose constant table does not declare them.
++  std::memcpy(&compartidas[128], r + kRegBooleanos + 8, 32 * sizeof(uint32_t));
+ 
+   // --- The deferred sky (nfsmw_nativo_cielo_aplazado; the Vulkan path's criteria, explained there). The dome is the
+   // sky's pixel shader, opaque, testing depth without writing it, no stencil, 480 indices, the first draw of the
+@@ -1940,7 +1942,7 @@
+   cortar_etapa(4);
+   const bool por_diferencias = REXCVAR_GET(nfsmw_dk_constantes_por_diferencias);  // read each time: the game can switch it (ds2 safe mode)
+   if (por_diferencias && !es_cielo) {
+-    constexpr uint32_t kBloqueCompartidas = 512;  // dkCmdBufPushConstants wants the block size in 256-byte steps
++    constexpr uint32_t kBloqueCompartidas = 768;  // dkCmdBufPushConstants wants the block size in 256-byte steps
+     if (bloques_trabajo_ != trabajo_) {
+       // A new work: the blocks start as the registers are now (the GPU has not started this work: CPU writes).
+       const deko::Subida v = nucleo_.Reservar(kUboBytesVs, DK_UNIFORM_BUF_ALIGNMENT);

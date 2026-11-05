@@ -40,6 +40,12 @@ struct ShaderRecompiler : StringBuffer
     bool usaLecturaManual = false;
     // c registers given values by the definition table (float4 cN = ... in main).
     std::set<uint32_t> definidas;
+    // Loop constants given values by the definition table (int4 iN = ... in main); the others read DS_BUCLE.
+    std::set<uint32_t> enterosDefinidos;
+    std::string bucle(uint32_t id) const
+    {
+        return enterosDefinidos.count(id) ? fmt::format("i{}", id) : fmt::format("DS_BUCLE({})", id);
+    }
     // The g_Booleans bit of CF boolean b (0-255; pixel booleans are 128-255): the declared name if the constant table
     // has it, else the bit dibujos.cpp packs it at (b0-b15 of each stage, the pixel ones << 16), else 0 (never set).
     std::string mascaraBooleano(uint32_t b) const

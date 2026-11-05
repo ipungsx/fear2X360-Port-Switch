@@ -339,7 +339,9 @@ void ShaderRecompiler::recompile(const TextureFetchInstruction& instr, bool bicu
     switch (instr.dimension)
     {
     case TextureDimension::Texture1D:
-        dimension = "1D";
+        // A 1D fetch is a row of a 2D texture: tfetch2D at (u, 0.5). shader_common has no 1D fetch, and the
+        // constant table declares these samplers 2D anyway (F.E.A.R. 2's attenuation ramps).
+        dimension = "2D";
         componentCount = 1;
         break;
     case TextureDimension::Texture2D:
@@ -360,7 +362,8 @@ void ShaderRecompiler::recompile(const TextureFetchInstruction& instr, bool bicu
 
     // A vertex shader has no derivatives, so its 2D fetches sample mip 0 (tfetch2DVertice, written into the
     // shader at the end of recompile()).
-    if (!isPixelShader && instr.opcode == FetchOpcode::TextureFetch && instr.dimension == TextureDimension::Texture2D)
+    if (!isPixelShader && instr.opcode == FetchOpcode::TextureFetch &&
+        (instr.dimension == TextureDimension::Texture2D || instr.dimension == TextureDimension::Texture1D))
     {
         out += "Vertice";
         usaTfetchVertice = true;
@@ -368,10 +371,18 @@ void ShaderRecompiler::recompile(const TextureFetchInstruction& instr, bool bicu
 
 
     print("({0}_Texture{1}DescriptorIndex, {0}_SamplerDescriptorIndex, ", constNamePtr, dimension);
-    printSrcRegister(componentCount);
+    if (instr.dimension == TextureDimension::Texture1D)
+    {
+        out += "float2(";
+        printSrcRegister(componentCount);
+        out += ", 0.5)";
+    }
+    else
+        printSrcRegister(componentCount);
 
     switch (instr.dimension)
     {
+    case TextureDimension::Texture1D:
     case TextureDimension::Texture2D:
         // The last argument is 1/size of the slot, so the texture does not have to be queried.
         print(", float2({}, {}), {}_InvTamano", instr.offsetX * 0.5f, instr.offsetY * 0.5f, constNamePtr);
@@ -429,6 +440,7 @@ void ShaderRecompiler::recompile(const AluInstruction& instr)
         ? ((uint32_t(instr.scalarOpcode) & 1) | (instr.src3Select << 1) | (instr.src3Swizzle & 0x3C))
         : (instr.src3Select ? (instr.src3Register & 0x3F) : 0xFFFFFFFFu);
 
+    uint32_t mascaraForzada = 0;  // operand components forced for one instruction (PRED_SET*_PUSHv, MAXAv)
     auto op = [&](size_t operand)
         {
             size_t reg = 0;
@@ -578,7 +590,8 @@ void ShaderRecompiler::recompile(const AluInstruction& instr)
                     break;
 
                 default:
-                    mask = instr.vectorWriteMask != 0 ? instr.vectorWriteMask : 0b1;
+                    mask = mascaraForzada != 0 ? mascaraForzada
+                         : instr.vectorWriteMask != 0 ? instr.vectorWriteMask : 0b1;
                     break;
                 }
 
@@ -682,7 +695,14 @@ void ShaderRecompiler::recompile(const AluInstruction& instr)
     if (instr.vectorOpcode >= AluVectorOpcode::SetpEqPush && instr.vectorOpcode <= AluVectorOpcode::SetpGePush)
     {
         indent();
-        print("p0 = {} == 0.0 && {} ", op(VECTOR_0), op(VECTOR_1));
+        // PRED_SET*_PUSHv: p0 = src0.w == 0 && src1.x <op> 0, on single components (the operands were swizzled by the
+        // write mask: vectors, and && on vectors does not compile; F.E.A.R. 2 has 91 shaders with these).
+        mascaraForzada = 0b1000;
+        const std::string w0 = op(VECTOR_0);
+        mascaraForzada = 0b0001;
+        const std::string x1 = op(VECTOR_1);
+        mascaraForzada = 0;
+        print("p0 = {} == 0.0 && {} ", w0, x1);
 
         switch (instr.vectorOpcode)
         {
@@ -705,7 +725,11 @@ void ShaderRecompiler::recompile(const AluInstruction& instr)
     else if (instr.vectorOpcode >= AluVectorOpcode::MaxA)
     {
         indent();
-        println("a0 = (int)clamp(floor(({}).w + 0.5), -256.0, 255.0);", op(VECTOR_0));
+        // MAXAv: a0 from src0.w (taken on its own: with a one-component write mask the operand is a scalar already).
+        mascaraForzada = 0b1000;
+        const std::string w0 = op(VECTOR_0);
+        mascaraForzada = 0;
+        println("a0 = (int)clamp(floor({} + 0.5), -256.0, 255.0);", w0);
     }
 
     uint32_t vectorWriteMask = instr.vectorWriteMask;
@@ -1466,6 +1490,7 @@ void ShaderRecompiler::recompile(const uint8_t* shaderData, const std::string_vi
 
                 u.value = definition->values[i].get();
 
+                enterosDefinidos.insert((definition->registerIndex - 8992) / 4 + i);
                 println("\tint4 i{} = int4({}, {}, {}, {});",
                     (definition->registerIndex - 8992) / 4 + i, u.b.x, u.b.y, u.b.z, u.b.w);
             }
@@ -1797,7 +1822,7 @@ void ShaderRecompiler::recompile(const uint8_t* shaderData, const std::string_vi
                     }
                     ++profundidadBucles;
                     indent();
-                    println("for (aL = 0; aL < i{}.x; aL++)", uint32_t(cfInstr.loopStart.loopId));
+                    println("for (aL = 0; aL < {}.x; aL++)", bucle(cfInstr.loopStart.loopId));
                     indent();
                     out += "{\n";
                     ++indentation;
@@ -1828,7 +1853,7 @@ void ShaderRecompiler::recompile(const uint8_t* shaderData, const std::string_vi
                 else
                 {
                     out += "\t\t\t++aL;\n";
-                    println("\t\t\tif (aL < i{}.x)", uint32_t(cfInstr.loopEnd.loopId));
+                    println("\t\t\tif (aL < {}.x)", bucle(cfInstr.loopEnd.loopId));
                     out += "\t\t\t{\n";
                     println("\t\t\t\tpc = {};", uint32_t(cfInstr.loopEnd.address));
                     out += "\t\t\t\tcontinue;\n";
@@ -2043,6 +2068,66 @@ void ShaderRecompiler::recompile(const uint8_t* shaderData, const std::string_vi
      * 2D, the binding becomes a TextureCube and loses the pair (the pair only exists for 2D). Shaders whose
      * table and fetches agree are not touched.
      */
+    // Samplers the constant table does not declare at all (fetched as sN): bound by their register, typed by how they
+    // are fetched (F.E.A.R. 2: 18 shaders). Fetch constant N is deko3d binding N (0-15), as for declared ones.
+    {
+        std::string declaraciones;
+        for (const auto& [nombre, dimensiones] : dimensionesBuscadas)
+        {
+            uint32_t reg = 0;
+            if (nombre.size() < 2 || nombre[0] != 's' || sscanf(nombre.c_str() + 1, "%u", &reg) != 1 ||
+                fmt::format("s{}", reg) != nombre)
+                continue;
+            if (out.find(fmt::format(" {}_Textura;", nombre)) != std::string::npos)
+                continue;
+            const char* tipo = dimensiones == (1u << uint32_t(TextureDimension::Texture3D)) ? "3D"
+                             : dimensiones == (1u << uint32_t(TextureDimension::TextureCube)) ? "Cube" : "2D";
+            if (reg >= 16)
+            {
+                declaraciones += fmt::format("#error \"{}: sampler register {} has no deko3d binding (0-15)\"\n", nombre, reg);
+                continue;
+            }
+            declaraciones += fmt::format("[[vk::binding({}, 0)]] Texture{}<float4> {}_Textura;\n", reg, tipo, nombre);
+            declaraciones += fmt::format("[[vk::binding({}, 1)]] SamplerState {}_Muestreo;\n", reg, nombre);
+            declaraciones += fmt::format("#define {0}_Texture{1}DescriptorIndex {0}_Textura\n", nombre, tipo);
+            declaraciones += fmt::format("#define {}_SamplerDescriptorIndex {}_Muestreo\n", nombre, nombre);
+            declaraciones += fmt::format("#define {}_InvTamano float2(DS_COMPARTIDA_FLOAT({}), DS_COMPARTIDA_FLOAT({}))\n",
+                                         nombre, 360 + reg * 8, 364 + reg * 8);
+        }
+        const size_t posMain = out.find("\nvoid main(");
+        if (!declaraciones.empty() && posMain != std::string::npos)
+            out.insert(posMain + 1, declaraciones);
+    }
+
+    // The same for volumes: F.E.A.R. 2's static light volumes (sStaticLightVolume_*Sampler) are declared sampler2D and
+    // fetched as 3D (161 of its shaders): the binding becomes a Texture3D, whose index replaces the 2D one's pair.
+    for (const auto& [nombre, dimensiones] : dimensionesBuscadas)
+    {
+        if (dimensiones != (1u << uint32_t(TextureDimension::Texture3D)))
+            continue;
+        const std::string textura2D = fmt::format("]] Texture2D<float4> {}_Textura;\n", nombre);
+        const std::string indice2D = fmt::format("#define {0}_Texture2DDescriptorIndex {0}_Textura\n", nombre);
+        const size_t posTextura = out.find(textura2D);
+        const size_t posIndice = out.find(indice2D);
+        if (posTextura == std::string::npos || posIndice == std::string::npos)
+            continue;
+        const std::string definePareja = fmt::format("#define {0}_Texture3DDescriptorIndex {0}_Pareja\n", nombre);
+        const size_t posPareja = out.find(fmt::format("]] Texture2D<float4> {}_Pareja;\n", nombre));
+        if (posPareja != std::string::npos)
+        {
+            const size_t inicio = out.rfind("[[vk::binding(", posPareja);
+            const size_t fin = out.find(definePareja, posPareja);
+            if (inicio != std::string::npos && fin != std::string::npos)
+                out.erase(inicio, fin + definePareja.size() - inicio);
+        }
+        const size_t posIndice2 = out.find(indice2D);
+        const size_t posTextura2 = out.find(textura2D);
+        if (posIndice2 == std::string::npos || posTextura2 == std::string::npos)
+            continue;
+        out.replace(posIndice2, indice2D.size(), fmt::format("#define {0}_Texture3DDescriptorIndex {0}_Textura\n", nombre));
+        out.replace(posTextura2, textura2D.size(), fmt::format("]] Texture3D<float4> {}_Textura;\n", nombre));
+    }
+
     for (const auto& [nombre, dimensiones] : dimensionesBuscadas)
     {
         if (dimensiones != (1u << uint32_t(TextureDimension::TextureCube)))
