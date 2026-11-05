@@ -2,6 +2,13 @@
 
 Every NRO handed out raises `fear2/VERSION` (0.<build>.<fix>); the Homebrew Menu icon shows it.
 
+## 0.13.2
+
+- Walls seen through again in 0.13.1: the 24- and 27-word shaders are not only Direct3D's clears, the game draws its
+  depth passes with them too (700k draws per 10 s, no color target, no PS). A clear is now told by its shape (a rect
+  list over the whole surface), whether its shader is identified or not, and the shaders are identified for the
+  depth passes. Live vertex shaders are synthesized (no borrowed literal constants) rather than grafted.
+
 ## 0.13.1
 
 - Blurred, smeared picture in 0.13.0: two of the shaders grafted from live microcode were Direct3D's own clear

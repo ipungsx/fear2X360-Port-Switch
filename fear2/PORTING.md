@@ -138,3 +138,7 @@ address) apply; `fear2_resolution` keeps the menu but its address is 0 until fou
   lists): the 24- and 27-word VS grafted from live microcode (and a 15-word one) are Direct3D's clear shaders. Their
   draws, unidentified, were the clears; identified, they were drawn as geometry and rejected, and the scene was never
   cleared (smeared, blurred frames). 0.13.1 drops those grafts and graft_live.py excludes them by name.
+- Run 14 (0.13.1): clears back (88k per 10 s), but 700k draws per 10 s skipped without a VS: the 24-word (no
+  color target) and 27-word (pitch 320) VS draw depth passes as well as clears. 0.13.2: EmulateClear for any
+  full-surface rect list whatever its VS (the renderer cannot draw rect lists anyway), and the small VS identified
+  again, now synthesized: a grafted table brings definitions whose literals are read out of the live code.

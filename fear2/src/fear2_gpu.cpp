@@ -1258,7 +1258,11 @@ class RingGraphicsSystem final : public rex::system::IGraphicsSystem {
     // depth between passes (walls seen through, the gun drawn only by its light passes) and loaded the GPU.
     const bool msaa_clear = msaa && (initiator & 0x3F) == 8 &&
                             (Register(g::XE_GPU_REG_PA_SC_WINDOW_SCISSOR_BR) & 0x3FFF) >= 0x2000;
-    if (!vs_ && (msaa_clear || rect_clear)) {
+    // Whether or not its VS is identified: F.E.A.R. 2 clears with the same position-only shaders (24 and 27 words) it
+    // draws its depth passes with. The shape decides: a rect list (which the renderer cannot draw anyway) is a clear,
+    // anything else a draw. In 0.13.0 the shaders were identified and nothing cleared; in 0.13.1 they were not and
+    // the depth passes were skipped (700k draws per 10 s: walls seen through again).
+    if (msaa_clear || rect_clear) {
       if (draw_tracing_) DrawTraceLine(true, "Direct3D clear, emulated");
       EmulateClear(msaa);
       return;
