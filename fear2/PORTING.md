@@ -134,3 +134,7 @@ address) apply; `fear2_resolution` keeps the menu but its address is 0 until fou
   constants), inputs added one per "FETCH sin elemento" the translator reports (generic usages; the renderer reads
   format and offset from the live fetch) and outputs per "sin interpolador @rN". 0.13.0 also turns the memory scan
   off by default.
+- Run 13 (0.13.0): 0 draws without a VS, but 0 emulated clears and 131k renderer rejections (cause 108: rect
+  lists): the 24- and 27-word VS grafted from live microcode (and a 15-word one) are Direct3D's clear shaders. Their
+  draws, unidentified, were the clears; identified, they were drawn as geometry and rejected, and the scene was never
+  cleared (smeared, blurred frames). 0.13.1 drops those grafts and graft_live.py excludes them by name.

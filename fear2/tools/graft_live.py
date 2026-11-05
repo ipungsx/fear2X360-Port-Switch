@@ -117,6 +117,13 @@ def synth_vertex(code, ds_hlsl, common, work):
     return None
 
 
+# Live microcode that is Direct3D's own, never grafted: its clear shaders (24, 27 and 15-word VS with no PS, and a
+# 9-word PS). While unidentified, the renderer takes their rect lists for clears (EmulateClear); grafted in 0.13.0 they
+# became ordinary draws (rejected: rect lists) and nothing cleared the scene: smeared, blurred frames (run 13).
+DIRECT3D_INTERNAL = {'live_vs_e35ea97adb2ab904.bin', 'live_vs_6d38cfa50aa12e68.bin', 'live_vs_1436e5446136799a.bin',
+                     'live_ps_d40dc7ffe00e2108.bin'}
+
+
 def main():
     if len(sys.argv) != 4:
         sys.exit('graft_live.py <shaders_dump folder> <ds_hlsl> <shader_common.h>')
@@ -126,6 +133,8 @@ def main():
     for name in sorted(os.listdir(dump)):
         path = os.path.join(dump, name)
         data = open(path, 'rb').read()
+        if name in DIRECT3D_INTERNAL:
+            continue
         if name.startswith('live_') and data[:4] == b'LIVE':
             n = be32(data, 4)
             if len(data) == 8 + 4 * n:

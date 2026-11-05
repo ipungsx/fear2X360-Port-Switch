@@ -2,6 +2,12 @@
 
 Every NRO handed out raises `fear2/VERSION` (0.<build>.<fix>); the Homebrew Menu icon shows it.
 
+## 0.13.1
+
+- Blurred, smeared picture in 0.13.0: two of the shaders grafted from live microcode were Direct3D's own clear
+  shaders. Identified, their clears became ordinary draws (rejected by the renderer: rect lists) and the scene was
+  never cleared. They are left unidentified again, so the clears are emulated as before, and kept out of grafting.
+
 ## 0.13.0 (build 13)
 
 - The last unidentified vertex shaders: three microcodes made the 3 million draws per 10 s without a VS. Two were
