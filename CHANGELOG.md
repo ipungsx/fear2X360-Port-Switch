@@ -2,6 +2,16 @@
 
 Every NRO handed out raises `fear2/VERSION` (0.<build>.<fix>); the Homebrew Menu icon shows it.
 
+## 0.11.0 (build 11)
+
+- Skinned models (characters, hands and weapons, vehicles): blend indices are float inputs now (`sdk-patches/0037`).
+  F.E.A.R. 2 stores them as normalized bytes and its shaders scale them by 255 and 3 to find the bone rows; as
+  integer inputs they were scaled twice, the bone rows fell outside the array and the vertices collapsed to a point.
+- Right half of the screen darker: the second tile's depth resolve now lands in the first tile's texture, as color
+  did since 0.6 (`sdk-patches/0038`).
+- Gameplay sound: 20 audio frames queued (107 ms) instead of 10; the game's audio thread is late when the CPU is busy.
+- Shader library from the second gameplay dump: 6,317 containers, 3,434 compiled.
+
 ## 0.10.0 (build 10)
 
 - Shader library from the first level's dump (4,275 containers): 2,422 shaders compiled, up from 1,402.

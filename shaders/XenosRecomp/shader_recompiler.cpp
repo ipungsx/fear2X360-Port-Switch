@@ -22,7 +22,7 @@ static constexpr const char* USAGE_TYPES[] =
 {
     "float4", // POSITION
     "float4", // BLENDWEIGHT
-    "uint4", // BLENDINDICES
+    "float4", // BLENDINDICES: as the Xenos delivers them (xenos.h EntradaEntera)
     "float4", // NORMAL: the game stores them as 16-bit integers or as float
     "float4", // PSIZE
     "float4", // TEXCOORD

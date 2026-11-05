@@ -1,0 +1,17 @@
+diff --git a/include/rex/x360/xenos.h b/include/rex/x360/xenos.h
+--- a/include/rex/x360/xenos.h
++++ b/include/rex/x360/xenos.h
+@@ -326,7 +326,12 @@
+   // Only BLENDINDICES. Since the nfsmw_validado_normales library, normals, tangents and binormals are
+   // float4: NFSMW stores them as 16-bit integers (format 26) or as floats, and with uint4 the shader's
+   // asfloat gave degenerate directions (seen in the rear-view mirror).
+-  return uso == 2;
++  // None since F.E.A.R. 2: its blend indices are normalized bytes (D3DCOLOR) that the shader multiplies by 255 and 3
++  // to address the bone rows. As uint4 they arrived as 0-255, the bone row came out far past the array (read as 0)
++  // and skinned vertices collapsed to the origin: the spikes on characters, weapons and vehicles. As float4 the
++  // attribute's type follows the fetch (unorm, or uscaled for an integer fetch), as the Xenos delivers it.
++  (void)uso;
++  return false;
+ }
+ 
+ inline uint32_t ComponentesVertice(uint32_t formato) {

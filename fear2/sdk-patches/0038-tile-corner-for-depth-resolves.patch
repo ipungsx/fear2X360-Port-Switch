@@ -1,0 +1,123 @@
+diff --git a/include/rex/x360/deko/render.h b/include/rex/x360/deko/render.h
+--- a/include/rex/x360/deko/render.h
++++ b/include/rex/x360/deko/render.h
+@@ -305,6 +305,8 @@
+   DkGpuAddr volcado_gpu_ = 0;
+   uint32_t volcado_usados_ = 0, volcados_ = 0;
+   std::vector<EntradaVolcado> volcado_;
++  void BuscarEsquinaMosaico(uint32_t& base, uint32_t pitch, uint32_t alto, uint32_t formato, uint32_t log2_bytes,
++                            uint32_t& dx, uint32_t& dy, uint32_t& ancho);
+   Resuelta* ObtenerResuelta(uint32_t base, uint32_t ancho, uint32_t alto, uint32_t formato, bool intercambio_rb,
+                             bool profundidad);
+   bool CrearImagen(ImagenDk& imagen, DkImageType tipo, DkImageFormat formato, uint32_t ancho, uint32_t alto,
+diff --git a/src/x360/deko/destinos.cpp b/src/x360/deko/destinos.cpp
+--- a/src/x360/deko/destinos.cpp
++++ b/src/x360/deko/destinos.cpp
+@@ -964,6 +964,39 @@
+ }
+ }  // namespace
+ 
++// A resolve to a base with no texture, inside a texture of the same pitch, height and format at one of its 32-texel
++// tile corners, is a copy into that texture there: F.E.A.R. 2's predicated tiling resolves its second 672-wide tile
++// with the base moved to the tile at the window's x (608; tiled offset 0x13000 at pitch 1280) and the rectangle from
++// x 32 of its EDRAM, which is texel 640 of the first tile's texture. Moves base, dx, dy and the width when it is.
++void RenderDk::BuscarEsquinaMosaico(uint32_t& base, uint32_t pitch, uint32_t alto, uint32_t formato,
++                                    uint32_t log2_bytes, uint32_t& dx, uint32_t& dy, uint32_t& ancho) {
++  if (resueltas_.count(base)) {
++    return;
++  }
++  const uint32_t tamano = pitch * ((alto + 31) & ~31u) << log2_bytes;
++  for (const auto& [otra, r] : resueltas_) {
++    if (otra >= base || base - otra >= tamano || r.imagen.alto != alto || r.formato_guest != formato) {
++      continue;
++    }
++    const int32_t delta = int32_t(base - otra);
++    for (uint32_t ty = 0; ty < (alto + 31) / 32; ++ty) {
++      for (uint32_t tx = 0; tx < pitch / 32; ++tx) {
++        if (rex::x360::DesplazamientoMosaico2D(int32_t(tx * 32), int32_t(ty * 32), pitch, log2_bytes) != delta) {
++          continue;
++        }
++        dx += tx * 32;
++        dy += ty * 32;
++        if (avisos_esquina_++ < 8) {
++          REXLOG_INFO("[deko3d] resolve a {:08X}: dentro de la textura {:08X} en ({}, {})", base, otra, dx, dy);
++        }
++        base = otra;
++        ancho = r.imagen.ancho;
++        return;
++      }
++    }
++  }
++}
++
+ RenderDk::Resuelta* RenderDk::ObtenerResuelta(uint32_t base, uint32_t ancho, uint32_t alto, uint32_t formato,
+                                               bool intercambio_rb, bool profundidad) {
+   if (!ancho || !alto) {
+@@ -1231,41 +1264,10 @@
+       const uint32_t ancho_resolve = uint32_t(x1 - x0);
+       uint32_t ancho_textura =
+           x0 == 0 && ancho_resolve < pitch_destino && ancho_resolve + 32 > pitch_destino ? ancho_resolve : pitch_destino;
+-      // F.E.A.R. 2's tiled scene (predicated tiling): the second 672-wide tile is resolved with the base moved to
+-      // the 32-texel tile at its window's x (608) and the rectangle from x 32 of its own EDRAM, which is texel 640 of
+-      // the texture at the first tile's base. With no texture at this base, one with the same pitch and height below
+-      // it that has this base at a tile corner is that texture: the copy lands there, shifted by that corner.
+-      if (!capa && !resueltas_.count(base_resuelta)) {
+-        const uint32_t log2_bytes = BytesFormatoCopiaLog2(formato_destino);
+-        const uint32_t tamano = pitch_destino * ((alto_destino + 31) & ~31u) << log2_bytes;
+-        for (const auto& [otra, r] : resueltas_) {
+-          if (otra >= base_resuelta || base_resuelta - otra >= tamano || r.imagen.alto != alto_destino ||
+-              r.formato_guest != formato_destino) {
+-            continue;
+-          }
+-          const int32_t delta = int32_t(base_resuelta - otra);
+-          bool hallada = false;
+-          for (uint32_t ty = 0; ty < (alto_destino + 31) / 32 && !hallada; ++ty) {
+-            for (uint32_t tx = 0; tx < pitch_destino / 32; ++tx) {
+-              if (rex::x360::DesplazamientoMosaico2D(int32_t(tx * 32), int32_t(ty * 32), pitch_destino, log2_bytes) ==
+-                  delta) {
+-                dx += tx * 32;
+-                dy += ty * 32;
+-                hallada = true;
+-                break;
+-              }
+-            }
+-          }
+-          if (hallada) {
+-            base_resuelta = otra;
+-            ancho_textura = r.imagen.ancho;
+-            if (avisos_esquina_++ < 4) {
+-              REXLOG_INFO("[deko3d] resolve a {:08X}: dentro de la textura {:08X} en ({}, {})", base & 0x1FFFFFFF,
+-                          otra, dx, dy);
+-            }
+-            break;
+-          }
+-        }
++      // F.E.A.R. 2's tiled scene: the second tile's copy lands inside the first one's texture (BuscarEsquinaMosaico).
++      if (!capa) {
++        BuscarEsquinaMosaico(base_resuelta, pitch_destino, alto_destino, formato_destino,
++                             BytesFormatoCopiaLog2(formato_destino), dx, dy, ancho_textura);
+       }
+       resuelta = ObtenerResuelta(base_resuelta, ancho_textura, alto_destino, formato_destino,
+                                  (info_destino >> 24) & 0x1, false);
+@@ -1578,14 +1580,17 @@
+   const uint32_t pitch_destino = reg.rb_copy_dest_pitch & 0x3FFF;
+   const uint32_t alto_destino = (reg.rb_copy_dest_pitch >> 16) & 0x3FFF;
+   // At its own position in the texture at the copy's base, as for color (Copiar).
+-  const uint32_t base = reg.rb_copy_dest_base & 0x1FFFFFFF;
+-  const uint32_t dx = uint32_t(x0);
+-  const uint32_t dy = uint32_t(y0);
++  uint32_t base = reg.rb_copy_dest_base & 0x1FFFFFFF;
++  uint32_t dx = uint32_t(x0);
++  uint32_t dy = uint32_t(y0);
+   const uint32_t formato_textura = ((info >> 16) & 0x1) ? 23 : 22;  // k_24_8_FLOAT : k_24_8
+   // Its width as for color (the pitch is padded to 32 texels; see Copiar).
+   const uint32_t ancho_resolve = uint32_t(x1 - x0);
+-  const uint32_t ancho_textura =
++  uint32_t ancho_textura =
+       x0 == 0 && ancho_resolve < pitch_destino && ancho_resolve + 32 > pitch_destino ? ancho_resolve : pitch_destino;
++  // The tiled scene's second tile, as for color: F.E.A.R. 2 resolves its depth per tile too, and the right half's
++  // went to a texture of its own, so the lighting read stale depth there (run 10: the right half darker).
++  BuscarEsquinaMosaico(base, pitch_destino, alto_destino, formato_textura, 2, dx, dy, ancho_textura);
+   Resuelta* resuelta = ObtenerResuelta(base, ancho_textura, alto_destino, formato_textura, false, true);
+   if (!resuelta) {
+     return;

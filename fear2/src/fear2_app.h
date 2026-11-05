@@ -75,6 +75,9 @@ class Fear2App : public rex::ReXApp {
   void OnPostInitLogging() override {
     DefaultFlag("input_vibracion", "true");
     DefaultFlag("input_vibracion_fuerza", "0.5");
+    // 20 game audio frames queued before audout (107 ms) instead of 10: in the first level the CPU is near its limit
+    // and the game's audio thread was late 150-450 times per 10 s ("solicitudes sin datos"): choppy sound (run 10).
+    DefaultFlag("audio_switch_tramas_en_cola", "20");
 #if defined(__SWITCH__)
     REXCVAR_SET(switch_atajos_depuracion, REXCVAR_GET(fear2_atajos_depuracion));
 #endif

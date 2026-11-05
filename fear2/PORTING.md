@@ -114,3 +114,9 @@ address) apply; `fear2_resolution` keeps the menu but its address is 0 until fou
   3D and 1D fetches on 2D-declared samplers, undeclared samplers, undeclared loop counts from SHADER_CONSTANT_LOOP_*
   passed in the shared block, sdk-patches/0036). The rest of the DXC failures are mostly broken copies (garbage
   control flow closing main early).
+- Run 10 (0.10.0): the first level is lit and textured. Left: (1) skinned meshes collapse to a point: blend indices
+  were uint4 inputs while F.E.A.R. 2 fetches them normalized (k_8_8_8_8) and multiplies by 255*3 itself; now float4
+  in the translator and the renderer (sdk-patches/0037). (2) Right half darker: tile 2's depth resolve (1E4BC000 +
+  0x13000) made a texture of its own; the tile-corner search now serves depth resolves too (sdk-patches/0038).
+  (3) Choppy sound: 150-450 audout requests per 10 s found no data with the CPU at ~270% of 3 cores; 20 frames
+  queued. 2.2 M draws per 10 s still have no VS (all have a PS).
