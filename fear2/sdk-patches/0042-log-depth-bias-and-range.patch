@@ -1,0 +1,58 @@
+diff --git a/include/rex/x360/deko/render.h b/include/rex/x360/deko/render.h
+--- a/include/rex/x360/deko/render.h
++++ b/include/rex/x360/deko/render.h
+@@ -519,6 +519,8 @@
+   static constexpr uint32_t kOtrasPorBase = 6;
+   uint64_t uso_resueltas_ = 0;
+   uint32_t avisos_esquina_ = 0;
++  std::unordered_set<uint64_t> sesgos_juego_vistos_;  // depth biases the game set, logged once each
++  std::unordered_set<uint64_t> rangos_z_vistos_;      // viewport depth ranges, logged once each  // resolves found inside another texture (Copiar), logged
+   // Read-backs: kBytesLecturaRanura per work slot in one CPU-cached, GPU-uncached block
+   std::vector<LecturasRanura> lecturas_;
+   DkMemBlock lectura_bloque_ = nullptr;
+diff --git a/src/x360/deko/dibujos.cpp b/src/x360/deko/dibujos.cpp
+--- a/src/x360/deko/dibujos.cpp
++++ b/src/x360/deko/dibujos.cpp
+@@ -21,6 +21,7 @@
+ #include <xxhash.h>
+ 
+ #include <algorithm>
++#include <bit>
+ #include <cmath>
+ #include <cstring>
+ 
+@@ -36,7 +37,7 @@
+ REXCVAR_DEFINE_BOOL(deko_volumenes_sombra_sin_recorte_lejano, true, "GPU",
+                     "Depth clamp for stencil shadow volumes (two-sided stencil, depth test, no depth write), so their "
+                     "far caps are not clipped by the far plane.");
+-REXCVAR_DEFINE_BOOL(deko_z_igual_como_menor_igual, true, "GPU",
++REXCVAR_DEFINE_BOOL(deko_z_igual_como_menor_igual, false, "GPU",
+                     "Depth test EQUAL without depth write (a pass over a depth pre-pass) as LEQUAL: tolerates depth that "
+                     "is not bit-equal between the pre-pass and the colour passes.");
+ REXCVAR_DEFINE_BOOL(nfsmw_nativo_inv_tamano_tex, true, "NFSMW",
+@@ -1281,6 +1282,25 @@
+     }
+   }
+   const bool con_sesgo = sesgo[0] != 0.0f || sesgo[1] != 0.0f;
++  // Each depth bias the game sets, and each viewport depth range, once (F.E.A.R. 2: bullet-hole decals drawn over the
++  // first-person gun, which sits at a constant depth; which bias and range do that).
++  if (tipo >= 4 && (escala_sesgo != 0.0f || desplazamiento_sesgo != 0.0f) && sesgos_juego_vistos_.size() < 24 &&
++      sesgos_juego_vistos_.insert((uint64_t(std::bit_cast<uint32_t>(escala_sesgo)) << 32) |
++                                  std::bit_cast<uint32_t>(desplazamiento_sesgo)).second) {
++    REXLOG_INFO("[deko3d] sesgo del juego: escala {} desplazamiento {} -> deko3d constante {} pendiente {} "
++                "(depthcontrol {:08X}, pitch {})",
++                escala_sesgo, desplazamiento_sesgo, sesgo[0], sesgo[1], control_profundidad, pitch);
++  }
++  {
++    const uint32_t vte_z = r[gr::XE_GPU_REG_PA_CL_VTE_CNTL];
++    const float zs = (vte_z & 0x10) ? Flotante(r[gr::XE_GPU_REG_PA_CL_VPORT_ZSCALE]) : 1.0f;
++    const float zo = (vte_z & 0x20) ? Flotante(r[gr::XE_GPU_REG_PA_CL_VPORT_ZOFFSET]) : 0.0f;
++    if (tipo >= 4 && rangos_z_vistos_.size() < 24 &&
++        rangos_z_vistos_.insert((uint64_t(std::bit_cast<uint32_t>(zs)) << 32) | std::bit_cast<uint32_t>(zo)).second) {
++      REXLOG_INFO("[deko3d] rango de profundidad del viewport: escala {} desplazamiento {} (depthcontrol {:08X}, pitch {})",
++                  zs, zo, control_profundidad, pitch);
++    }
++  }
+ 
+   // --- Vertex range and indices
+   uint32_t vmin = UINT32_MAX;

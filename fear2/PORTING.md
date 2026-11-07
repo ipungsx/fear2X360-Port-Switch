@@ -151,3 +151,10 @@ address) apply; `fear2_resolution` keeps the menu but its address is 0 until fou
   the stencil clear for a depth clear ("msaa 1, mode 5: z=400->FFFFFF00"): the scene's depth went to far 16 times a
   frame, so later light passes drew whatever was behind the walls. 0.13.4: a stencil-only clear (bit 31 of the copy
   control, dkCmdBufClearDepthStencil without depth; sdk-patches/0041), and depth clamp on shadow volumes (0040).
+- Run 17 (0.13.4), frame dump: walls fixed. The frame: tile 1 (draws 107-282) and tile 2 (283-484), each a pre-pass
+  (world VS n2158, skinned gun/hands n3191, opaque, LEQUAL write), light passes (n3508 / n5210, additive, EQUAL),
+  shadow volumes, decals (n1068/ps n2188, multiply, LEQUAL), then the HUD (Scaleform, 517+). The gun's depth is a
+  constant (no banding in the dump): the view model at a fixed depth. Decals draw over it, and the bullet holes came
+  out as light squares: the decal PS blends to white where its DXT1 has no hole, and the 0.13.3 LEQUAL workaround let
+  the wall's additive light passes reach the decal quads (they are a hair in front). 0.13.5 turns it off and logs the
+  game's depth biases and viewport depth ranges.

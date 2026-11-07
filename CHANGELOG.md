@@ -2,6 +2,13 @@
 
 Every NRO handed out raises `fear2/VERSION` (0.<build>.<fix>); the Homebrew Menu icon shows it.
 
+## 0.13.5
+
+- Bullet holes as light squares: the 0.13.3 workaround (depth EQUAL drawn as LEQUAL) let the wall's light passes
+  light the decals too. Off again (the real cause was the stencil-only clears, fixed in 0.13.4).
+- The depth bias and the viewport depth range the game sets are logged once each, to find why decals draw over the
+  first-person gun (`sdk-patches/0042`).
+
 ## 0.13.4
 
 - The real cause of the see-through walls and gun: before each light's shadow volumes the game clears only the stencil
