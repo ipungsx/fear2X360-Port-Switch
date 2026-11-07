@@ -2,6 +2,13 @@
 
 Every NRO handed out raises `fear2/VERSION` (0.<build>.<fix>); the Homebrew Menu icon shows it.
 
+## 0.13.6
+
+- First-person gun and hands showing through each other: the renderer uploaded each shader's constants only up to the
+  last register its table declares, while the translator reads the registers a table leaves out straight from the
+  constant buffer. The synthesized and partially-declared shaders read stale bone and projection rows. All registers
+  are uploaded now.
+
 ## 0.13.5
 
 - Bullet holes as light squares: the 0.13.3 workaround (depth EQUAL drawn as LEQUAL) let the wall's light passes

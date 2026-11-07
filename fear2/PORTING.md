@@ -158,3 +158,8 @@ address) apply; `fear2_resolution` keeps the menu but its address is 0 until fou
   out as light squares: the decal PS blends to white where its DXT1 has no hole, and the 0.13.3 LEQUAL workaround let
   the wall's additive light passes reach the decal quads (they are a hair in front). 0.13.5 turns it off and logs the
   game's depth biases and viewport depth ranges.
+- Run 18 (0.13.5): decals fixed. The gun: the hand is seen through the pistol (one depth for the whole view model).
+  The game sets no depth bias or viewport depth range for it (logged: only scale 1 offset 0). Cause: the renderer
+  uploads constants up to EntradaShader::constantes_bytes, the last declared register, but undeclared registers are
+  read by number (0.6's translator fallback, and the synthesized containers have no table at all), so they held
+  stale values. 0.13.6: constantes_bytes is the whole stage (256 / 224 registers).

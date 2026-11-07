@@ -128,7 +128,13 @@ const char* Leer(const ds::Shader& shader, EntradaShader& e) {
       registros_float = std::max(registros_float, cuantos > 1 ? (e.vertices ? 256u : 224u) : indice + 1);
     }
   }
-  e.constantes_bytes = std::min<uint32_t>(std::max<uint32_t>(registros_float, 1), 256) * 16;
+  // All the stage's registers, not only up to the last declared one: the translator reads registers the table leaves
+  // out straight from the constant buffer (F.E.A.R. 2 strips many tables, and the synthesized containers have none),
+  // and only the uploaded ones hold this draw's values. With the declared size the synthesized skinned shaders read
+  // stale bone matrices, and shaders with partial tables stale projection rows: the first-person gun and hands came
+  // out at one depth, each showing through the other (run 17).
+  (void)registros_float;
+  e.constantes_bytes = (e.vertices ? 256u : 224u) * 16;
   for (uint32_t i = 0; i < constantes; ++i) {
     const size_t p = base + info + size_t(i) * 20;
     if (c.U16(p + 4) != 3) continue;  // RegisterSet::Sampler
