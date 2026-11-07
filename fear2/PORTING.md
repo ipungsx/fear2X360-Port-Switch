@@ -145,3 +145,9 @@ address) apply; `fear2_resolution` keeps the menu but its address is 0 until fou
 - Run 15 (0.13.2), with a frame dump: the depth pre-pass works (the resolved depth shows the gun solid), but the
   colour stages show the gun and walls with holes. The trace has 184 draws with depthctl 00700222/00700223: EQUAL, no
   write, over the pre-pass. 0.13.3 draws EQUAL-without-write as LEQUAL (sdk-patches/0039).
+- Run 16 (0.13.3), second frame dump: unchanged. The frame is a depth pre-pass, additive light passes (EQUAL), then
+  per light: a stencil clear (rect list, depthctl 00008701: stencil REPLACE, depth write off), shadow volumes
+  (1871C793 / E07C0793, two-sided, z-pass and z-fail) and the light where stencil = 0 (00700223). EmulateClear took
+  the stencil clear for a depth clear ("msaa 1, mode 5: z=400->FFFFFF00"): the scene's depth went to far 16 times a
+  frame, so later light passes drew whatever was behind the walls. 0.13.4: a stencil-only clear (bit 31 of the copy
+  control, dkCmdBufClearDepthStencil without depth; sdk-patches/0041), and depth clamp on shadow volumes (0040).

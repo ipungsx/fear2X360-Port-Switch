@@ -1,0 +1,27 @@
+diff --git a/src/x360/deko/dibujos.cpp b/src/x360/deko/dibujos.cpp
+--- a/src/x360/deko/dibujos.cpp
++++ b/src/x360/deko/dibujos.cpp
+@@ -33,6 +33,9 @@
+ // and not distributed. Without them the setting keeps the game's shader, as in the Vulkan build.
+ 
+ // The same settings as the Vulkan build's (nfsmw_nativo_dibujos.cpp): names, types and defaults.
++REXCVAR_DEFINE_BOOL(deko_volumenes_sombra_sin_recorte_lejano, true, "GPU",
++                    "Depth clamp for stencil shadow volumes (two-sided stencil, depth test, no depth write), so their "
++                    "far caps are not clipped by the far plane.");
+ REXCVAR_DEFINE_BOOL(deko_z_igual_como_menor_igual, true, "GPU",
+                     "Depth test EQUAL without depth write (a pass over a depth pre-pass) as LEQUAL: tolerates depth that "
+                     "is not bit-equal between the pre-pass and the colour passes.");
+@@ -1679,6 +1682,13 @@
+     rs.frontFace = (modo_sc & 0x4) ? DkFrontFace_CW : DkFrontFace_CCW;
+     rs.provokingVertex = DkProvokingVertex_First;  // the Vulkan path's
+     rs.depthBiasEnableMask = con_sesgo ? DkPolygonFlag_All : 0;
++    // Stencil shadow volumes (two-sided stencil, depth test on, no depth write): with depth clamp, so a volume's far
++    // end (extruded towards infinity) is not cut by the far plane. Cut, its stencil count went wrong and the shadow
++    // planes showed as lit and dark slabs through walls and over the gun (F.E.A.R. 2, fear2-nx run 15).
++    if (REXCVAR_GET(deko_volumenes_sombra_sin_recorte_lejano) && (control_profundidad & 0x1) &&
++        ((control_profundidad >> 7) & 0x1) && ((control_profundidad >> 1) & 0x1) && !((control_profundidad >> 2) & 0x1)) {
++      rs.depthClampEnable = 1;
++    }
+     if (!g_.valido || !Iguales(rs, g_.raster)) {
+       dkCmdBufBindRasterizerState(cmd, &rs);
+       g_.raster = rs;

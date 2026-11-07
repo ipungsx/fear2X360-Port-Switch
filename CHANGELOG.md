@@ -2,6 +2,13 @@
 
 Every NRO handed out raises `fear2/VERSION` (0.<build>.<fix>); the Homebrew Menu icon shows it.
 
+## 0.13.4
+
+- The real cause of the see-through walls and gun: before each light's shadow volumes the game clears only the stencil
+  (a Direct3D clear with depth write off), and the emulated clear reset the scene's depth too, 16 times a frame. Now
+  a stencil-only clear leaves depth alone (`sdk-patches/0041`).
+- Depth clamp for stencil shadow volumes, so their far ends are not cut by the far plane (`sdk-patches/0040`).
+
 ## 0.13.3
 
 - Gun, hands and walls seen through in patches: the colour passes draw with depth test EQUAL over a depth pre-pass,

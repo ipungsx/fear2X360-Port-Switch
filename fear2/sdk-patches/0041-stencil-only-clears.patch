@@ -1,0 +1,76 @@
+diff --git a/include/rex/x360/deko/render.h b/include/rex/x360/deko/render.h
+--- a/include/rex/x360/deko/render.h
++++ b/include/rex/x360/deko/render.h
+@@ -89,6 +89,9 @@
+   bool borrado_pendiente = false;
+   float borrado_z = 1.0f;
+   uint8_t borrado_estencil = 0;
++  // The pending clear leaves depth alone and clears only the stencil (a Direct3D clear with stencil on and depth write
++  // off: F.E.A.R. 2 clears the stencil before each light's shadow volumes, over the scene's depth).
++  bool borrado_solo_estencil = false;
+   float borrado_color[4] = {};  // color targets: the last clear's value (pending or done)
+   // The useful area (nfsmw_dk_borrar_area_util): targets are max(720, pitch) tall (1280x1280 for a 1280x720 scene,
+   // 320x720 for a 256x256 cubemap face), and clears only cover the rows the game uses. alto_usado: the largest draw
+diff --git a/src/x360/deko/destinos.cpp b/src/x360/deko/destinos.cpp
+--- a/src/x360/deko/destinos.cpp
++++ b/src/x360/deko/destinos.cpp
+@@ -810,6 +810,7 @@
+   imagen.banda_sucia = false;
+   imagen.borrado_z = 1.0f;
+   imagen.borrado_estencil = 0;
++  imagen.borrado_solo_estencil = false;
+   std::fill(std::begin(imagen.borrado_color), std::end(imagen.borrado_color), 0.0f);
+   if (imagen.profundidad) {
+     dkCmdBufBindRenderTargets(cmd, nullptr, 0, &vista);
+@@ -1077,6 +1078,7 @@
+   // the memory held, sampled as colored noise.
+   r.imagen.borrado_z = 1.0f;
+   r.imagen.borrado_estencil = 0;
++  r.imagen.borrado_solo_estencil = false;
+   std::fill(std::begin(r.imagen.borrado_color), std::end(r.imagen.borrado_color), 0.0f);
+   r.imagen.borrado_pendiente = true;
+   HacerBorradoPendiente(r.imagen);
+@@ -1400,13 +1402,23 @@
+   profundidad->contenido_invalido = false;  // cleared: what a swap took away is no longer needed
+   const bool saltar_repetidos = REXCVAR_GET(nfsmw_nativo_saltar_borrados_repetidos);  // read each time: the game can switch it (ds2 safe mode)
+   EstadoBorrado& previo = borrado_previo_[profundidad->serie];
+-  if (saltar_repetidos && previo.dibujos == dibujados_ && previo.valor == reg.rb_depth_clear) {
++  // The value with the stencil-only bit: a full clear right after a stencil-only one with the same value is not a
++  // repeat (it clears the depth the other one left).
++  const uint64_t valor = uint64_t(reg.rb_depth_clear) | (uint64_t((reg.rb_copy_control >> 31) & 0x1) << 32);
++  if (saltar_repetidos && previo.dibujos == dibujados_ && previo.valor == valor) {
+     ++borrados_saltados_;
+     return;
+   }
+-  previo = {reg.rb_depth_clear, dibujados_};
++  previo = {valor, dibujados_};
+   ++borrados_profundidad_;
+-  profundidad->borrado_z = float(reg.rb_depth_clear >> 8) / 16777215.0f;
++  // Bit 31 of the copy control (unused by the Xenos): stencil only (the caller's EmulateClear). A stencil-only clear
++  // on top of a full one still pending stays full.
++  const bool solo_estencil = (reg.rb_copy_control >> 31) & 0x1;
++  const bool ya_completo = profundidad->borrado_pendiente && !profundidad->borrado_solo_estencil;
++  profundidad->borrado_solo_estencil = solo_estencil && !ya_completo;
++  if (!profundidad->borrado_solo_estencil) {
++    profundidad->borrado_z = float(reg.rb_depth_clear >> 8) / 16777215.0f;
++  }
+   profundidad->borrado_estencil = uint8_t(reg.rb_depth_clear & 0xFF);
+   profundidad->borrado_pendiente = true;
+   const bool aplazar = REXCVAR_GET(nfsmw_dk_borrado_z_aplazado);  // read each time: the game can switch it (ds2 safe mode)
+@@ -1455,7 +1467,7 @@
+   dkCmdBufSetScissors(cmd, 0, &tijera, 1);  // clears respect the scissor (HowToDeko3d.md, section 6, item 9)
+   if (destino.profundidad) {
+     // The clear also sets the ZCULL data of the bound depth (deko3d).
+-    dkCmdBufClearDepthStencil(cmd, true, destino.borrado_z, 0xFF, destino.borrado_estencil);
++    dkCmdBufClearDepthStencil(cmd, !destino.borrado_solo_estencil, destino.borrado_z, 0xFF, destino.borrado_estencil);
+   } else {
+     const float* c = destino.borrado_color;
+     dkCmdBufClearColorFloat(cmd, i, DkColorMask_RGBA, c[0], c[1], c[2], c[3]);
+@@ -1761,6 +1773,7 @@
+   }
+   destino.borrado_z = 1.0f;
+   destino.borrado_estencil = 0;
++  destino.borrado_solo_estencil = false;
+   destino.borrado_pendiente = true;  // EmpezarPase clears it right after binding it
+   borrado_previo_.erase(destino.serie);  // not the game's clear: its next one cannot be skipped
+   sm_ciclo_borrado_ = true;

@@ -1515,13 +1515,19 @@ class RingGraphicsSystem final : public rex::system::IGraphicsSystem {
     }
     const uint32_t depth_value = (reversed ? 0u : 0xFFFFFF00u) | stencil;
     constexpr uint32_t kNullCommand = 3u << 20;  // CopyCommand::kNull: clear only, copy nothing
+    // Stencil on, depth write off: the clear quad replaces the stencil and leaves depth as it is. F.E.A.R. 2 clears
+    // the stencil that way before each light's shadow volumes (depthcontrol 00008701), over the depth pre-pass; taken
+    // as a depth clear it wiped the pre-pass before every light, and the lights' EQUAL/LEQUAL passes then drew what is
+    // behind the walls (the building's frame through them) and lit through the gun and hands (run 15's frame dump).
+    // Bit 31 of the copy control asks the renderer for a stencil-only clear (sdk-patches/0041).
+    const bool stencil_only = (depth_control & 0x1) && !(depth_control & 0x4);
     auto clear_depth_at = [&](uint32_t edram_base, std::string& what) {
       rex::x360::RegistrosCopia c = base;
       c.rb_depth_info = (depth_info & ~uint32_t(0xFFF)) | (edram_base & 0xFFF);
-      c.rb_copy_control = 4u | (1u << 9) | kNullCommand;
+      c.rb_copy_control = 4u | (1u << 9) | kNullCommand | (stencil_only ? (1u << 31) : 0u);
       c.rb_depth_clear = depth_value;
       destinos_->Copiar(c);
-      what += fmt::format(" z={:03X}->{:08X}", edram_base & 0xFFF, depth_value);
+      what += fmt::format(" z={:03X}->{:08X}{}", edram_base & 0xFFF, depth_value, stencil_only ? " (stencil only)" : "");
     };
     std::string what;
     const uint32_t c0_base = base.rb_color_info[0] & 0xFFF;
