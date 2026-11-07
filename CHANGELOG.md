@@ -2,6 +2,12 @@
 
 Every NRO handed out raises `fear2/VERSION` (0.<build>.<fix>); the Homebrew Menu icon shows it.
 
+## 0.13.3
+
+- Gun, hands and walls seen through in patches: the colour passes draw with depth test EQUAL over a depth pre-pass,
+  and the two passes' depths are not always bit-equal here. EQUAL without a depth write is drawn as LEQUAL
+  (`sdk-patches/0039`, cvar `deko_z_igual_como_menor_igual`). Found with a frame dump (ZL + ZR + Left).
+
 ## 0.13.2
 
 - Walls seen through again in 0.13.1: the 24- and 27-word shaders are not only Direct3D's clears, the game draws its

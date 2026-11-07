@@ -1,0 +1,27 @@
+diff --git a/src/x360/deko/dibujos.cpp b/src/x360/deko/dibujos.cpp
+--- a/src/x360/deko/dibujos.cpp
++++ b/src/x360/deko/dibujos.cpp
+@@ -33,6 +33,9 @@
+ // and not distributed. Without them the setting keeps the game's shader, as in the Vulkan build.
+ 
+ // The same settings as the Vulkan build's (nfsmw_nativo_dibujos.cpp): names, types and defaults.
++REXCVAR_DEFINE_BOOL(deko_z_igual_como_menor_igual, true, "GPU",
++                    "Depth test EQUAL without depth write (a pass over a depth pre-pass) as LEQUAL: tolerates depth that "
++                    "is not bit-equal between the pre-pass and the colour passes.");
+ REXCVAR_DEFINE_BOOL(nfsmw_nativo_inv_tamano_tex, true, "NFSMW",
+                     "Renderizador nativo (18/09, build 164): los shaders toman 1/tamano de textura de las "
+                     "constantes en vez de preguntarselo a la textura en cada muestreo con desplazamiento")
+@@ -1746,6 +1749,13 @@
+       ds.depthTestEnable = (d >> 1) & 0x1;
+       ds.depthWriteEnable = ((d >> 1) & 0x1) && ((d >> 2) & 0x1);
+       ds.depthCompareOp = DkCompareOp(((d >> 4) & 0x7) + 1);  // the Xenos functions in deko3d's order, from 1
++      // EQUAL without a depth write is a pass over a depth pre-pass: drawn as LEQUAL. The same surface's depth from
++      // two different shaders (or the two passes' rounding) is not always bit-equal here, and F.E.A.R. 2's colour
++      // passes lost pixels in patches: the gun and hands, and walls, seen through (fear2-nx run 14's frame dump:
++      // 184 EQUAL draws over the pre-pass). Behind the pre-pass is still behind, so nothing else changes.
++      if (REXCVAR_GET(deko_z_igual_como_menor_igual) && ((d >> 4) & 0x7) == 2 && !ds.depthWriteEnable) {
++        ds.depthCompareOp = DkCompareOp_Lequal;
++      }
+       ds.stencilTestEnable = d & 0x1;
+       repetible = repetible && !ds.depthWriteEnable && !ds.stencilTestEnable;
+       ds.stencilFrontFailOp = DkStencilOp(((d >> 11) & 0x7) + 1);

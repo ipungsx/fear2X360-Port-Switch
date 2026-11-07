@@ -142,3 +142,6 @@ address) apply; `fear2_resolution` keeps the menu but its address is 0 until fou
   color target) and 27-word (pitch 320) VS draw depth passes as well as clears. 0.13.2: EmulateClear for any
   full-surface rect list whatever its VS (the renderer cannot draw rect lists anyway), and the small VS identified
   again, now synthesized: a grafted table brings definitions whose literals are read out of the live code.
+- Run 15 (0.13.2), with a frame dump: the depth pre-pass works (the resolved depth shows the gun solid), but the
+  colour stages show the gun and walls with holes. The trace has 184 draws with depthctl 00700222/00700223: EQUAL, no
+  write, over the pre-pass. 0.13.3 draws EQUAL-without-write as LEQUAL (sdk-patches/0039).
