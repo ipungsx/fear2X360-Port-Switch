@@ -13,7 +13,7 @@ reference for anything not repeated here is ds3-nx's `ds3/PORTING.md`, which thi
 | Host `rexglue` (v0.10.0 + Hell's Gate's codegen fixes + `host-patches/0001-dump-image`, clang 20, x86-64-v3) | builds |
 | Codegen from `default.xex` | done: 2 rounds, 48 branch targets named, 0 left; 144 units; 247,055 stack accesses, 31,577 helper calls inlined |
 | Toolchain from source (`tools/switch/build_toolchain.sh`, `build_libs.sh`): GCC 16.1.0, binutils 2.46, newlib, libnx, deko3d, dekotools, switch-tools | done |
-| NRO links | done: `fear2.nro` 51.9 MB, 824 build steps, 44,723 recompiled functions |
+| NRO links | done: `fear2.nro` 51.9 MB, 824 build steps, 44,723 recompiled functions (the `[RF]` dump: 52.2 MB, 826 steps) |
 | On the console: boot, shaders dumped, library and DKSH cache | boots (run 1); 452 distinct shaders found in memory (run 3); library: 147/151 VS, 243/301 PS |
 
 ## What is known about the game
@@ -171,5 +171,16 @@ address) apply; `fear2_resolution` keeps the menu but its address is 0 until fou
   pkg-config shim answering from unpacked Debian X11/Wayland packages, SDL3's desktop backends off: the CLI needs
   none of them) and codegen reproduced from this dump with no new unresolved branch target: 145 units, 41
   unresolved-branch traps, 248,096 guest stack accesses, 31,761 helper calls inlined, 154 MB of generated C++,
-  `image.bin` 11 MB. Next: the devkitA64 toolchain (`tools/switch/build_toolchain.sh`; pkg.devkitpro.org is behind
-  Cloudflare for this machine too) and the first NRO from this dump.
+  `image.bin` 11 MB.
+- 2026-12-07 (same branch), toolchain and NRO in the same container: devkitA64 built from source with
+  `tools/switch/build_toolchain.sh` and `build_libs.sh` (binutils 2.46, GCC 16.1.0, newlib, libnx, deko3d 0.5.0,
+  dekotools, switch-tools). The host pieces the container lacked came from Debian packages unpacked into a sysroot
+  (zstd, lz4, texinfo's perl modules, autotools, autotools-dev, pkgconf's `pkg.m4`) plus the pkg-config shim, which
+  now answers only for the modules it was given: a blanket "yes" made BFD build zstd support with no `-lzstd`, and
+  `-lzstd` had to be passed as `ZSTD_LIBS` (the macro reads it as an override) because the shim's `--libs` is not
+  reached with the versioned module string. bison needs `BISON_PKGDATADIR`, the autotools scripts need their
+  `/usr/share` paths rewritten to the sysroot. SDK patch 0042 applied with fuzz 3: the tree carries a trailing
+  comment on `avisos_esquina_` that the patch's context does not.
+  `fear2/tools/build.sh` then linked `fear2/out/sw/fear2.nro` from this dump: 52.2 MB, 826 build steps, an AArch64
+  PIE with the NRO header at 0x10. Not run on a console yet (none in this session), and the shader library and DKSH
+  cache still come from the earlier runs on the first dump.
