@@ -163,3 +163,13 @@ address) apply; `fear2_resolution` keeps the menu but its address is 0 until fou
   uploads constants up to EntradaShader::constantes_bytes, the last declared register, but undeclared registers are
   read by number (0.6's translator fallback, and the synthesized containers have no table at all), so they held
   stale values. 0.13.6: constantes_bytes is the whole stage (256 / 224 registers).
+- 2026-12-07 (branch `port/continue-0.14`): the dump used for this session is `F.E.A.R 2 [RF]` (scene rip, one
+  `DVD.iso`): `default.xex` 10,792,960 bytes, SHA-256 `e3356c734fdcb05763d7d1f56df81528e84c5ef1bd2b5b8468725bce1307f4b4`
+  (the table above has the first dump's; the two files differ, but this one has the same XEX2 headers: entry
+  `0x8215FC30`, image base `0x82000000`, stack `0x40000`, original name `Loki_Xenon_F.exe`, so it is the same build).
+  Host rexglue v0.10.0 rebuilt from source in a Linux container without root (clang 20 from LLVM's release, a
+  pkg-config shim answering from unpacked Debian X11/Wayland packages, SDL3's desktop backends off: the CLI needs
+  none of them) and codegen reproduced from this dump with no new unresolved branch target: 145 units, 41
+  unresolved-branch traps, 248,096 guest stack accesses, 31,761 helper calls inlined, 154 MB of generated C++,
+  `image.bin` 11 MB. Next: the devkitA64 toolchain (`tools/switch/build_toolchain.sh`; pkg.devkitpro.org is behind
+  Cloudflare for this machine too) and the first NRO from this dump.
