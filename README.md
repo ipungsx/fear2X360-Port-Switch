@@ -1,4 +1,4 @@
-# fear2-nx
+# fear2-nx (WIP)
 
 F.E.A.R. 2: Project Origin (Xbox 360) on the Nintendo Switch, natively. It is not an emulator: the game's PowerPC code
 is statically recompiled to C++ with [ReXGlue](https://github.com/rexglue/rexglue-sdk), built for the Switch as a
