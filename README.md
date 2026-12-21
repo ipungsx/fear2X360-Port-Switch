@@ -10,6 +10,13 @@ homebrew NRO, and frames are drawn by a native deko3d renderer from the game's t
 
 **Status: playable** (see [CHANGELOG.md](CHANGELOG.md) for release history and [fear2/PORTING.md](fear2/PORTING.md) for technical notes).
 
+## Preview
+
+<p align="center">
+  <img src="docs/preview-menu.jpg" alt="F.E.A.R. 2 NX Main Menu" width="420" />
+  <img src="docs/preview-gameplay.jpg" alt="F.E.A.R. 2 NX Gameplay" width="420" />
+</p>
+
 ## Features
 
 - Native PowerPC-to-AArch64 static recompilation (`default.xex`) with deko3d rendering, XMA audio, saves, and achievements.
