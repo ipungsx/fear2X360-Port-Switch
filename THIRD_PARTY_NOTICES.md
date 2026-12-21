@@ -59,5 +59,5 @@ either library is in this repository and the SDK (see [README.md](README.md)).
 
 ## Trademarks
 
-Dead Space is a trademark of Electronic Arts Inc. Nintendo Switch is a trademark of Nintendo.
-Xbox 360 is a trademark of Microsoft. This project is not affiliated with or endorsed by any of them.
+F.E.A.R. 2: Project Origin is a trademark of Warner Bros. Interactive Entertainment Inc. Nintendo Switch is a trademark
+of Nintendo. Xbox 360 is a trademark of Microsoft. This project is not affiliated with or endorsed by any of them.

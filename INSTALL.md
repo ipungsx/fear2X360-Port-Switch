@@ -1,7 +1,7 @@
 # Instalasi fear2-nx (F.E.A.R. 2 untuk Nintendo Switch)
 
-> Status: tahap awal, belum bisa dimainkan. Langkah di bawah ini sudah bisa dijalankan sampai NRO terbentuk;
-> hasil di konsol akan dicatat di `fear2/PORTING.md`.
+> Status: sudah bisa dimainkan di Nintendo Switch. Lihat `CHANGELOG.md` untuk daftar pembaruan dan `fear2/PORTING.md`
+> untuk catatan teknis.
 
 Tidak ada berkas jadi yang dibagikan: kode game, shader, dan NRO dibuat di komputer Anda **dari salinan game milik
 Anda sendiri**.
@@ -38,7 +38,7 @@ Dan Vulkan SDK (https://vulkan.lunarg.com) untuk `dxc` dan `spirv-val`.
 Dari WSL, drive `D:` terlihat sebagai `/mnt/d`:
 
 ```sh
-git clone --recursive <repo ini> fear2-nx
+git clone --recursive https://github.com/ipungsx/fear2X360-Port-Switch.git fear2-nx
 cd fear2-nx
 python3 fear2/tools/stage_sd.py --game /mnt/d/fear2 -o sd/switch/fear2-nx
 ```
