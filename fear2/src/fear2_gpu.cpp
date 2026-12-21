@@ -121,15 +121,15 @@ REXCVAR_DEFINE_INT32(fear2_fps_tope, 0, "FEAR2",
 REXCVAR_DEFINE_BOOL(fear2_msaa_cuarto, false, "FEAR2",
                     "Draw 4X-multisampled game draws scaled up onto the 1x surface they alias (Dead Space 2's quarter-rate "
                     "trick). Off: every multisampled draw goes to its surface as 1x, as F.E.A.R. 2's tiled 2X scene needs.");
-REXCVAR_DEFINE_INT32(fear2_auto_captura_s, 5, "FEAR2",
+REXCVAR_DEFINE_INT32(fear2_auto_captura_s, 0, "FEAR2",
                      "Cada cuantos segundos se guarda una captura reducida (640x360) en capturas/auto_NNNN.bmp; 0 = nunca");
 REXCVAR_DEFINE_INT32(fear2_auto_volcado_primero_s, 120, "FEAR2",
                      "Segundo de juego del primer volcado automatico de las texturas resueltas de un fotograma");
 REXCVAR_DEFINE_INT32(fear2_auto_volcado_cada_s, 300, "FEAR2", "Segundos entre volcados automaticos; 0 = solo el primero");
-REXCVAR_DEFINE_INT32(fear2_auto_volcados_max, 4, "FEAR2", "Volcados automaticos como mucho (0 = ninguno)");
+REXCVAR_DEFINE_INT32(fear2_auto_volcados_max, 0, "FEAR2", "Volcados automaticos como mucho (0 = ninguno)");
 REXCVAR_DEFINE_INT32(fear2_traza_cada_s, 60, "FEAR2", "Segundos entre trazas de la estructura de un fotograma pesado");
-REXCVAR_DEFINE_INT32(fear2_trazas_max, 20, "FEAR2", "Trazas de fotograma como mucho");
-REXCVAR_DEFINE_BOOL(fear2_perfil_pilas, true, "FEAR2",
+REXCVAR_DEFINE_INT32(fear2_trazas_max, 0, "FEAR2", "Trazas de fotograma como mucho");
+REXCVAR_DEFINE_BOOL(fear2_perfil_pilas, false, "FEAR2",
                     "Crea logs/rex/perfil_pilas.flag al arrancar: el perfil de CPU muestrea las pilas de cada hilo "
                     "(rex_perfil.log), algo mas lento");
 REXCVAR_DEFINE_BOOL(fear2_oclusion_real, true, "FEAR2",
@@ -1178,7 +1178,7 @@ class RingGraphicsSystem final : public rex::system::IGraphicsSystem {
       const uint32_t pitch = Register(g::XE_GPU_REG_RB_SURFACE_INFO) & 0x3FFF;
       if (pitch >= 80 && pitch <= 320) return true;
     }
-    if (msaa && (mask & 0xF)) {
+    if ((msaa || (Register(g::XE_GPU_REG_RB_SURFACE_INFO) & 0x3FFF) >= 640) && (mask & 0xF)) {
       const uint32_t blend = Register(g::XE_GPU_REG_RB_BLENDCONTROL0);
       if (!REXCVAR_GET(fear2_gfx_calcomanias) && blend == 0x01000400) return true;
       if (!REXCVAR_GET(fear2_gfx_particulas) && blend == 0x01000106) return true;
@@ -1286,11 +1286,17 @@ class RingGraphicsSystem final : public rex::system::IGraphicsSystem {
     // depth between passes (walls seen through, the gun drawn only by its light passes) and loaded the GPU.
     const bool msaa_clear = msaa && (initiator & 0x3F) == 8 &&
                             (Register(g::XE_GPU_REG_PA_SC_WINDOW_SCISSOR_BR) & 0x3FFF) >= 0x2000;
+    // Under single-tile 1x mode (msaa == 0), Direct3D's stencil-only and depth-only clears (before each light's
+    // shadow volumes) are still full-surface rect lists with RB_COLOR_MASK == 0; catch them alongside msaa_clear.
+    const bool single_tile_clear =
+        !msaa && (initiator & 0x3F) == 8 &&
+        ((Register(g::XE_GPU_REG_PA_SC_WINDOW_SCISSOR_BR) & 0x3FFF) >= 0x2000 ||
+         (Register(g::XE_GPU_REG_RB_COLOR_MASK) == 0 && (Register(g::XE_GPU_REG_RB_DEPTHCONTROL) & 0x7)));
     // Whether or not its VS is identified: F.E.A.R. 2 clears with the same position-only shaders (24 and 27 words) it
     // draws its depth passes with. The shape decides: a rect list (which the renderer cannot draw anyway) is a clear,
     // anything else a draw. In 0.13.0 the shaders were identified and nothing cleared; in 0.13.1 they were not and
     // the depth passes were skipped (700k draws per 10 s: walls seen through again).
-    if (msaa_clear || rect_clear) {
+    if (msaa_clear || single_tile_clear || rect_clear) {
       if (draw_tracing_) DrawTraceLine(true, "Direct3D clear, emulated");
       EmulateClear(msaa);
       return;

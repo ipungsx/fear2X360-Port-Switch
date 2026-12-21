@@ -105,21 +105,8 @@ def main():
     if png_bytes:
         src = Image.open(io.BytesIO(png_bytes)).convert("RGBA")
         im = src.resize((256, 256), Image.Resampling.LANCZOS).convert("RGB")
-        draw = ImageDraw.Draw(im)
-        f = font("DejaVuSansMono-Bold.ttf", 16)
-        label = f"v{version}"
-        tw = int(draw.textlength(label, font=f))
-        pad_x, pad_y = 8, 4
-        x1, y0 = 250, 6
-        x0, y1 = x1 - tw - pad_x * 2, y0 + 18 + pad_y * 2
-        draw.rounded_rectangle([x0, y0, x1, y1], radius=5, fill=(14, 10, 10), outline=(196, 30, 30), width=2)
-        draw.text((x0 + pad_x, y0 + pad_y), label, font=f, fill=(240, 240, 240))
     else:
         im = make_fallback_bg()
-        draw = ImageDraw.Draw(im)
-        draw.rectangle([0, 214, 255, 255], fill=(14, 10, 10))
-        draw.line([(0, 214), (255, 214)], fill=(196, 30, 30), width=2)
-        centred(draw, 222, f"v{version}", font("DejaVuSansMono-Bold.ttf", 22), (240, 240, 240))
     im.save(out, "JPEG", quality=92)
 
 

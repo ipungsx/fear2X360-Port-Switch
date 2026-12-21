@@ -46,10 +46,13 @@ REXCVAR_DECLARE(bool, nfsmw_dk_compresion_color);       // src/x360/deko/destino
 REXCVAR_DECLARE(bool, nfsmw_dk_compresion_profundidad); // src/x360/deko/destinos.cpp
 REXCVAR_DECLARE(bool, nfsmw_nativo_saltar_borrados_repetidos);  // src/x360/deko/destinos.cpp
 REXCVAR_DECLARE(bool, nfsmw_nativo_rampa_gamma);        // src/x360/deko/destinos.cpp
+REXCVAR_DECLARE(int32_t, nfsmw_nativo_leer_resueltas_texels);  // src/x360/deko/destinos.cpp
 REXCVAR_DECLARE(bool, switch_contador_fps);             // src/ui/deko3d/presentador.cpp
 REXCVAR_DECLARE(int32_t, audio_switch_tramas_en_cola);  // src/audio/switch/switch_audio_system.cpp
+REXCVAR_DECLARE(uint32_t, user_language);               // src/kernel/xam/xam_user.cpp
 REXCVAR_DECLARE(int32_t, fear2_fps_tope);               // fear2_gpu.cpp
 REXCVAR_DECLARE(int32_t, fear2_gpu_portatil_mhz);       // fear2_app.h
+REXCVAR_DECLARE(bool, fear2_single_tile);               // fear2_tiling.cpp
 REXCVAR_DECLARE(bool, fear2_oclusion_real);             // fear2_gpu.cpp
 REXCVAR_DECLARE(bool, fear2_gfx_sombras);               // fear2_gpu.cpp
 REXCVAR_DECLARE(bool, fear2_gfx_posproceso);            // fear2_gpu.cpp
@@ -94,11 +97,14 @@ void AplicarGpu(int32_t mhz) {
 #endif
 }
 
-constexpr size_t kFilas = 17;
+constexpr size_t kFilas = 20;
 constexpr size_t kVisibles = 10;
 
 const std::array<Opcion, kFilas>& Opciones() {
   static const std::array<Opcion, kFilas> opciones = {{
+      {"single_tile", "RENDER MODE", {1, 0}, {"1-TILE (FAST)", "2-TILE (360)"}, true,
+       [] { return int32_t(REXCVAR_GET(fear2_single_tile)); },
+       [](int32_t v) { REXCVAR_SET(fear2_single_tile, v != 0); }},
       {"fps", "FRAME RATE", {0, 40, 30, 25, 20}, {"45 FPS (GAME)", "40 FPS", "30 FPS", "25 FPS", "20 FPS"}, false,
        [] { return REXCVAR_GET(fear2_fps_tope); }, [](int32_t v) { REXCVAR_SET(fear2_fps_tope, v); }},
       {"gpu_mhz", "HANDHELD GPU", {307, 384, 460}, {"307 MHZ", "384 MHZ", "460 MHZ"}, false,
@@ -107,6 +113,10 @@ const std::array<Opcion, kFilas>& Opciones() {
          return v > 0 ? v : 307;
        },
        &AplicarGpu},
+      {"idioma", "LANGUAGE", {1, 2, 3, 4, 5, 6, 11, 12},
+       {"ENGLISH", "JAPANESE", "GERMAN", "FRENCH", "SPANISH", "ITALIAN", "POLISH", "RUSSIAN"}, true,
+       [] { return int32_t(REXCVAR_GET(user_language)); },
+       [](int32_t v) { REXCVAR_SET(user_language, uint32_t(v)); }},
       {"sombras", "SHADOWS", {1, 0}, {"ON (360)", "OFF (FAST)"}, false,
        [] { return int32_t(REXCVAR_GET(fear2_gfx_sombras)); },
        [](int32_t v) { REXCVAR_SET(fear2_gfx_sombras, v != 0); }},
@@ -132,6 +142,9 @@ const std::array<Opcion, kFilas>& Opciones() {
       {"oclusion", "OCCLUSION QUERY", {1, 0}, {"REAL (GPU)", "FAST (FIXED)"}, false,
        [] { return int32_t(REXCVAR_GET(fear2_oclusion_real)); },
        [](int32_t v) { REXCVAR_SET(fear2_oclusion_real, v != 0); }},
+      {"readbacks", "GPU READBACKS", {0, 4096}, {"OFF (FAST)", "ON (360)"}, false,
+       [] { return REXCVAR_GET(nfsmw_nativo_leer_resueltas_texels); },
+       [](int32_t v) { REXCVAR_SET(nfsmw_nativo_leer_resueltas_texels, v); }},
       {"comp_color", "COLOR COMPRESS", {1, 0}, {"ON (FAST)", "OFF"}, true,
        [] { return int32_t(REXCVAR_GET(nfsmw_dk_compresion_color)); },
        [](int32_t v) { REXCVAR_SET(nfsmw_dk_compresion_color, v != 0); }},

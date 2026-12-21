@@ -40,6 +40,7 @@ endfunction()
 fear2_add_hook(src/fear2_shader_dump.cpp fear2_D3DDevice_CreateVertexShader fear2_D3DDevice_CreatePixelShader
                fear2_XGRegisterVertexShader fear2_XGRegisterPixelShader)
 fear2_add_hook(src/fear2_resolution.cpp fear2_ConfigureDisplay)
+fear2_add_hook(src/fear2_tiling.cpp fear2_FillPresentParameters)
 
 add_executable(fear2
     src/main.cpp

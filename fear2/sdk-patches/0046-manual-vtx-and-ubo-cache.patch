@@ -1,0 +1,101 @@
+diff --git a/include/rex/x360/deko/render.h b/include/rex/x360/deko/render.h
+--- a/include/rex/x360/deko/render.h
++++ b/include/rex/x360/deko/render.h
+@@ -151,6 +151,9 @@
+   };
+   std::vector<Manual> manuales;
+   std::vector<uint32_t> ranuras_manuales;  // storage buffer b reads vertex fetch constant ranuras_manuales[b]
++  std::array<uint32_t, 64> descriptores_manuales{};  // precomputed UBO 3 payload for manual fetches
++  mutable uint64_t descriptores_trabajo = 0;
++  mutable DkGpuAddr descriptores_gpu = 0;
+ };
+ 
+ class RenderDk final : public DestinosNativos {
+diff --git a/src/x360/deko/dibujos.cpp b/src/x360/deko/dibujos.cpp
+--- a/src/x360/deko/dibujos.cpp
++++ b/src/x360/deko/dibujos.cpp
+@@ -552,6 +552,13 @@
+       m.remapeo = CodigoRemapeo(original, d1 & 0xFFF);
+       m.con_signo = (d1 >> 12) & 0x1;
+       m.entero = (d1 >> 13) & 0x1;
++      if (m.k < 16) {
++        entrada.descriptores_manuales[m.k * 4 + 0] =
++            b | (m.formato << 8) | (uint32_t(m.con_signo) << 16) | (uint32_t(m.entero) << 17);
++        entrada.descriptores_manuales[m.k * 4 + 1] = m.offset;
++        entrada.descriptores_manuales[m.k * 4 + 2] = m.zancada;
++        entrada.descriptores_manuales[m.k * 4 + 3] = m.remapeo;
++      }
+       entrada.manuales.push_back(m);
+       continue;
+     }
+@@ -1931,34 +1938,46 @@
+           direccion + bytes > kMemoriaFisica) {
+         return Rechazar(27, "bufer de vertices leido por el shader invalido o demasiado grande");
+       }
+-      const deko::Subida s = nucleo_.Reservar(bytes, 16);
+-      if (!s) {
+-        return Rechazar(13, "sin sitio en el anillo de subida");
++      const uint8_t* datos = memoria_->TranslatePhysical(uint32_t(direccion));
++      const auto orden = static_cast<xenos::Endian>(d1 & 0x3);
++      DkGpuAddr gpu = 0;
++      if (geometria_.activo()) {
++        const deko::AlmacenGeometria::Resultado en_almacen = geometria_.Buscar(
++            datos, bytes, uint64_t(orden), bytes, [&](uint8_t* destino, uint32_t&, uint32_t&) {
++              CopiarVertices(TrabajoCopia{datos, destino, bytes / 4, orden});
++            });
++        if (en_almacen.gpu) {
++          geometria_.Usar(en_almacen.entrada, trabajo_);
++          gpu = en_almacen.gpu;
++        }
+       }
+-      CopiarVertices(TrabajoCopia{memoria_->TranslatePhysical(uint32_t(direccion)), s.cpu, bytes / 4,
+-                                  static_cast<xenos::Endian>(d1 & 0x3)});
+-      dkCmdBufBindStorageBuffer(cmd, DkStage_Vertex, uint32_t(b), s.gpu, bytes);
+-    }
+-    const deko::Subida descriptores = nucleo_.Reservar(256, DK_UNIFORM_BUF_ALIGNMENT);
+-    if (!descriptores) {
+-      return Rechazar(13, "sin sitio en el anillo de subida");
++      if (!gpu) {
++        const uint64_t clave_dir = uint64_t(reinterpret_cast<uintptr_t>(datos));
++        uint64_t ya = 0;
++        if (dedupe_.Buscar(clave_dir, bytes, uint32_t(orden), ya)) {
++          gpu = DkGpuAddr(ya);
++        } else {
++          const deko::Subida s = nucleo_.Reservar(bytes, 16);
++          if (!s) {
++            return Rechazar(13, "sin sitio en el anillo de subida");
++          }
++          CopiarVertices(TrabajoCopia{datos, s.cpu, bytes / 4, orden});
++          dedupe_.Anotar(clave_dir, bytes, uint32_t(orden), uint64_t(s.gpu));
++          gpu = s.gpu;
++        }
++      }
++      dkCmdBufBindStorageBuffer(cmd, DkStage_Vertex, uint32_t(b), gpu, bytes);
+     }
+-    std::array<uint32_t, 64> v{};
+-    for (const EntradaVerticesDk::Manual& m : entrada->manuales) {
+-      if (m.k >= 16) {
+-        continue;
++    if (entrada->descriptores_trabajo != trabajo_ || !entrada->descriptores_gpu) {
++      const deko::Subida descriptores = nucleo_.Reservar(256, DK_UNIFORM_BUF_ALIGNMENT);
++      if (!descriptores) {
++        return Rechazar(13, "sin sitio en el anillo de subida");
+       }
+-      uint32_t b = 0;
+-      while (entrada->ranuras_manuales[b] != m.ranura) {
+-        ++b;
+-      }
+-      v[m.k * 4 + 0] = b | (m.formato << 8) | (uint32_t(m.con_signo) << 16) | (uint32_t(m.entero) << 17);
+-      v[m.k * 4 + 1] = m.offset;
+-      v[m.k * 4 + 2] = m.zancada;
+-      v[m.k * 4 + 3] = m.remapeo;
++      std::memcpy(descriptores.cpu, entrada->descriptores_manuales.data(), sizeof(entrada->descriptores_manuales));
++      entrada->descriptores_gpu = descriptores.gpu;
++      entrada->descriptores_trabajo = trabajo_;
+     }
+-    std::memcpy(descriptores.cpu, v.data(), sizeof(v));
+-    dkCmdBufBindUniformBuffer(cmd, DkStage_Vertex, 3, descriptores.gpu, 256);
++    dkCmdBufBindUniformBuffer(cmd, DkStage_Vertex, 3, entrada->descriptores_gpu, 256);
+   }
+   cortar_etapa(3);
+   DkGpuAddr dir_indices = 0;

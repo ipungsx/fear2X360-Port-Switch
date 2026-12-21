@@ -2,6 +2,23 @@
 
 Every NRO handed out raises `fear2/VERSION` (0.<build>.<fix>); the Homebrew Menu icon shows it.
 
+## 0.13.8
+
+- Single-tile 1x rendering mode (`fear2_tiling.cpp`, `fear2_FillPresentParameters` hook): forces `FSAAOverride = 0`
+  (`D3DMULTISAMPLE_NONE`) at 1280x720 so the engine natively uses 1 tile (720 EDRAM tiles <= 1024) instead of 2-tile
+  2xMSAA predicated tiling. Since deko3d already renders 1x, visuals are identical while main-scene draws, clears,
+  and partial resolves drop by roughly half. Stencil-only and depth-only rect clears are preserved under single-tile
+  mode (`fear2_gpu.cpp`). Toggleable in settings (`RENDER MODE: 1-TILE / 2-TILE`).
+- Manual vertex buffer & descriptor UBO caching (`sdk-patches/0046`): routes shader-fetched vertex storage buffers
+  (`ranuras_manuales`) through `AlmacenGeometria` and per-work deduplication, expands the geometry cache to 96 MB, and
+  precomputes/caches the manual vertex descriptor UBO once per vertex layout per work.
+- Disabled unused GPU-to-CPU resolved texture readbacks (`nfsmw_nativo_leer_resueltas_texels = 0`, toggleable in
+  settings) and disabled periodic debug auto-captures, auto-dumps, draw traces, and stack profiler by default to
+  eliminate SD/GPU stutters.
+- Language option in settings menu (`ENGLISH`, `JAPANESE`, `GERMAN`, `FRENCH`, `SPANISH`, `ITALIAN`, `POLISH`,
+  `RUSSIAN`), wired through `XGetLanguage` (`sdk-patches/0045`) and `XCONFIG_USER_LANGUAGE`.
+- Removed version text overlay from the `.nro` icon (`fear2/tools/make_icon.py`).
+
 ## 0.13.7
 
 - First-person gun and hands no longer transparent / showing through each other: F.E.A.R. 2 draws the viewmodel with a

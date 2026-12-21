@@ -171,3 +171,11 @@ address) apply; `fear2_resolution` keeps the menu but its address is 0 until fou
   constant depth bias (`sdk-patches/0043`), registers `0x8239DAF0` in `names.toml`, extracts the XDBF title icon
   (`ns=2, id=0x8000`) from `default.xex` with author `Ipungsx`, and expands the settings menu to 17 scrollable graphics
   and performance options (`sdk-patches/0044`).
+- 0.13.8 (lossless performance & language): hooked `sub_8210C578` (`fear2_FillPresentParameters`, `fear2_tiling.cpp`)
+  to force `FSAAOverride = 0` (`D3DMULTISAMPLE_NONE`), dropping EDRAM usage from 1440 to 720 tiles (<= 1024) so
+  `sub_82109D80`/`sub_8210CB58` switch natively to single-tile 1280x720 rendering without predicated tiling (~half the
+  draws, clears, and resolves with identical 1x visuals); preserved single-tile stencil/depth rect clears in
+  `fear2_gpu.cpp`; cached manual vertex storage buffers and precomputed descriptor UBOs (`sdk-patches/0046`); raised
+  geometry cache to 96 MB; disabled unused resolved texture readbacks (`nfsmw_nativo_leer_resueltas_texels = 0`) and
+  periodic debug captures/dumps/stack-profiler by default; wired `XGetLanguage` to `user_language` (`sdk-patches/0045`)
+  with a `LANGUAGE` option in the settings menu; removed version text from the NRO icon.
