@@ -136,6 +136,14 @@ REXCVAR_DEFINE_BOOL(fear2_oclusion_real, true, "FEAR2",
                     "Consultas de oclusion contadas en la GPU (resplandores de las lamparas, el cielo tras la "
                     "ventisca); cada una recibe la cuenta medida de la misma consulta en un fotograma anterior. "
                     "false = siempre 'visible'");
+REXCVAR_DEFINE_BOOL(fear2_gfx_sombras, true, "FEAR2",
+                    "Dynamic stencil shadow volumes. false skips two-sided stencil shadow volume passes for higher FPS.");
+REXCVAR_DEFINE_BOOL(fear2_gfx_posproceso, true, "FEAR2",
+                    "Quarter-resolution bloom/DOF post-processing passes (pitch 80-320). false saves GPU time.");
+REXCVAR_DEFINE_BOOL(fear2_gfx_calcomanias, true, "FEAR2",
+                    "Bullet holes and multiply decals (blend 01000400). false saves fillrate.");
+REXCVAR_DEFINE_BOOL(fear2_gfx_particulas, true, "FEAR2",
+                    "Additive particles and smoke effects (blend 01000106). false saves fillrate.");
 #endif
 
 namespace fear2::gpu {
@@ -1158,6 +1166,26 @@ class RingGraphicsSystem final : public rex::system::IGraphicsSystem {
     }
   }
 
+  bool SkippedByPerfOptions(uint32_t msaa) const {
+    namespace g = rex::graphics;
+    const uint32_t mask = Register(g::XE_GPU_REG_RB_COLOR_MASK);
+    if (!REXCVAR_GET(fear2_gfx_sombras)) {
+      const uint32_t depthctl = Register(g::XE_GPU_REG_RB_DEPTHCONTROL);
+      // Two-sided stencil shadow volume extrusion pass (no color writes, stencil enabled, backface stencil enabled).
+      if (!(mask & 0xF) && (depthctl & 0x1) && ((depthctl >> 7) & 0x1)) return true;
+    }
+    if (!REXCVAR_GET(fear2_gfx_posproceso) && !msaa && (mask & 0xF)) {
+      const uint32_t pitch = Register(g::XE_GPU_REG_RB_SURFACE_INFO) & 0x3FFF;
+      if (pitch >= 80 && pitch <= 320) return true;
+    }
+    if (msaa && (mask & 0xF)) {
+      const uint32_t blend = Register(g::XE_GPU_REG_RB_BLENDCONTROL0);
+      if (!REXCVAR_GET(fear2_gfx_calcomanias) && blend == 0x01000400) return true;
+      if (!REXCVAR_GET(fear2_gfx_particulas) && blend == 0x01000106) return true;
+    }
+    return false;
+  }
+
   // The lamp glow (gVFGlowInfo) and corona (modulate_by_corona_info_vs) vertex shaders: both read the lamp's
   // visibility from a texture in the vertex shader (tfetch2DVertice) and build their quads from it. Suspects for the
   // streaks next to flickering lamps; sin_resplandor.flag next to the NRO leaves them out to tell.
@@ -1298,6 +1326,10 @@ class RingGraphicsSystem final : public rex::system::IGraphicsSystem {
       return;
     }
     if (skip_mode_ > 1 && SkippedByMode()) {
+      ++skipped_by_mode_;
+      return;
+    }
+    if (SkippedByPerfOptions(msaa)) {
       ++skipped_by_mode_;
       return;
     }

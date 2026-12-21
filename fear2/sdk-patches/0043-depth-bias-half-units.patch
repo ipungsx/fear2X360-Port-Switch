@@ -1,0 +1,20 @@
+diff --git a/src/x360/deko/dibujos.cpp b/src/x360/deko/dibujos.cpp
+--- a/src/x360/deko/dibujos.cpp
++++ b/src/x360/deko/dibujos.cpp
+@@ -1245,9 +1245,13 @@
+     escala_sesgo = Flotante(r[gr::XE_GPU_REG_PA_SU_POLY_OFFSET_FRONT_SCALE]);
+     desplazamiento_sesgo = Flotante(r[gr::XE_GPU_REG_PA_SU_POLY_OFFSET_FRONT_OFFSET]);
+   }
+-  float sesgo[2] = {desplazamiento_sesgo * (((r[gr::XE_GPU_REG_RB_DEPTH_INFO] >> 16) & 0x1)
+-                                                ? float(uint32_t(1) << 24)
+-                                                : float((uint32_t(1) << 24) - 1)),
++  // deko3d's dkCmdBufSetDepthBias multiplies constantFactor by 2.0f (OpenGL's 2-ULP convention on Maxwell),
++  // whereas Direct3D / Xenos PA_SU_POLY_OFFSET_*_OFFSET is already in [0, 1] depth units. Without the 0.5f
++  // factor, F.E.A.R. 2's -0.5 viewmodel depth bias became -1.0, clamping the entire first-person weapon and
++  // hands to Z = 0 so their parts showed through each other and glowed in additive light passes.
++  float sesgo[2] = {desplazamiento_sesgo * 0.5f * (((r[gr::XE_GPU_REG_RB_DEPTH_INFO] >> 16) & 0x1)
++                                                       ? float(uint32_t(1) << 24)
++                                                       : float((uint32_t(1) << 24) - 1)),
+                     escala_sesgo * (1.0f / 16.0f)};
+   // A depth-only target as wide as a shadow map: what bias the game draws it with, once per width (to check).
+   const bool solo_z = claves[4] && !claves[0] && !claves[1] && !claves[2] && !claves[3];

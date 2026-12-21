@@ -86,6 +86,7 @@ if(REXGLUE_PLATFORM_SWITCH)
     if(Python3_FOUND)
         execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/make_icon.py"
                                 "${FEAR2_VERSION}" "${CMAKE_CURRENT_BINARY_DIR}/icon.jpg"
+                                "${FEAR2_CODEGEN_DIR}/image.bin"
                         RESULT_VARIABLE FEAR2_ICON_RESULT OUTPUT_QUIET ERROR_QUIET)
         if(FEAR2_ICON_RESULT EQUAL 0)
             set(FEAR2_ICON "${CMAKE_CURRENT_BINARY_DIR}/icon.jpg")
@@ -94,7 +95,7 @@ if(REXGLUE_PLATFORM_SWITCH)
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tools/make_icon.py")
     rexglue_switch_add_nro(fear2
         NAME "F.E.A.R. 2 NX"
-        AUTHOR "fear2-nx contributors"
+        AUTHOR "Ipungsx"
         ICON "${FEAR2_ICON}"
         VERSION "${FEAR2_VERSION}")
 endif()

@@ -4,9 +4,10 @@ diff --git a/include/rex/x360/deko/render.h b/include/rex/x360/deko/render.h
 @@ -519,6 +519,8 @@
    static constexpr uint32_t kOtrasPorBase = 6;
    uint64_t uso_resueltas_ = 0;
-   uint32_t avisos_esquina_ = 0;
+-  uint32_t avisos_esquina_ = 0;  // resolves found inside another texture (Copiar), logged
++  uint32_t avisos_esquina_ = 0;  // resolves found inside another texture (Copiar), logged
 +  std::unordered_set<uint64_t> sesgos_juego_vistos_;  // depth biases the game set, logged once each
-+  std::unordered_set<uint64_t> rangos_z_vistos_;      // viewport depth ranges, logged once each  // resolves found inside another texture (Copiar), logged
++  std::unordered_set<uint64_t> rangos_z_vistos_;      // viewport depth ranges, logged once each
    // Read-backs: kBytesLecturaRanura per work slot in one CPU-cached, GPU-uncached block
    std::vector<LecturasRanura> lecturas_;
    DkMemBlock lectura_bloque_ = nullptr;

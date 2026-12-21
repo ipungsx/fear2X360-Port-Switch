@@ -1,0 +1,23 @@
+diff --git a/src/ui/deko3d/presentador.cpp b/src/ui/deko3d/presentador.cpp
+--- a/src/ui/deko3d/presentador.cpp
++++ b/src/ui/deko3d/presentador.cpp
+@@ -189,8 +189,8 @@
+ 
+ // ---- The overlay (rex/ui/superposicion.h): a game's options menu, a few lines in the same dot font
+ 
+-constexpr uint32_t kMenuColumnas = 44;
+-constexpr uint32_t kMenuFilas = 8;
++constexpr uint32_t kMenuColumnas = 58;
++constexpr uint32_t kMenuFilas = 15;
+ constexpr uint32_t kMenuAncho = (kMenuColumnas + 2) * 6;  // a character of margin each side
+ constexpr uint32_t kMenuAlto = (kMenuFilas + 1) * 9;      // half a line of margin above and below
+ 
+@@ -650,7 +650,7 @@
+ 
+   // The overlay in the middle of the screen, scaled up by whole steps.
+   void PintarMenu(DkCmdBuf c, uint32_t ancho, uint32_t alto) {
+-    const uint32_t escala = std::max<uint32_t>(2, std::min(ancho * 9 / 10 / kMenuAncho, alto / 3 / kMenuAlto));
++    const uint32_t escala = std::max<uint32_t>(2, std::min(ancho * 9 / 10 / kMenuAncho, alto * 3 / 4 / kMenuAlto));
+     const float w = float(kMenuAncho * escala) / float(ancho) * 2, h = float(kMenuAlto * escala) / float(alto) * 2;
+     const float x0 = -w / 2, y0 = h / 2;
+     const float datos[8] = {x0, y0, x0 + w, y0 - h, 0, 0, 1, 1};

@@ -2,6 +2,20 @@
 
 Every NRO handed out raises `fear2/VERSION` (0.<build>.<fix>); the Homebrew Menu icon shows it.
 
+## 0.13.7
+
+- First-person gun and hands no longer transparent / showing through each other: F.E.A.R. 2 draws the viewmodel with a
+  constant depth bias of `-0.5`, and `deko3d`'s `dkCmdBufSetDepthBias` doubles `constantFactor` (OpenGL's 2-ULP rule
+  on Maxwell), turning `-0.5` into `-1.0` and clamping the entire weapon and hands to `Z = 0`. Constant depth bias is
+  now halved before passing to `deko3d` (`sdk-patches/0043`).
+- NRO icon extracted from `default.xex`'s embedded XDBF title icon (`fear2/tools/make_icon.py`), author set to
+  `Ipungsx`.
+- Added unregistered indirect call target `0x8239DAF0` to `fear2/codegen/names.toml`.
+- Expanded settings menu (`ZL + ZR + Minus`) to 17 scrollable graphics & performance options (shadows, post-process,
+  decals, particles, mipmaps, early Z-test, occlusion queries, color/depth compression, duplicate clear skip, gamma
+  ramp, frame rate caps down to 20 FPS, GPU clock, texture filtering, FPS counter, audio buffer, vibration) with a
+  larger 58x15 overlay canvas (`sdk-patches/0044`).
+
 ## 0.13.6
 
 - First-person gun and hands showing through each other: the renderer uploaded each shader's constants only up to the

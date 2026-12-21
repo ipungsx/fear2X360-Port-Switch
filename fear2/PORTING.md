@@ -163,3 +163,11 @@ address) apply; `fear2_resolution` keeps the menu but its address is 0 until fou
   uploads constants up to EntradaShader::constantes_bytes, the last declared register, but undeclared registers are
   read by number (0.6's translator fallback, and the synthesized containers have no table at all), so they held
   stale values. 0.13.6: constantes_bytes is the whole stage (256 / 224 registers).
+- Run 19 (0.13.6), frame dump: gun and hands still clamped to Z = 0 (solid black in 05_1E4BC000) and showing through
+  each other / glowing white in additive light passes (06_1E124000). The 0042 log caught the real cause: the game sets
+  `PA_SU_POLY_OFFSET_FRONT_OFFSET = -0.5` for the viewmodel, `dibujos.cpp` passed `-0.5 * ((1<<24)-1) = -8388607.5` to
+  `dkCmdBufSetDepthBias`, and `deko3d` doubles `constantFactor` (`PolygonOffsetUnits = constantFactor * 2.0f`, OpenGL's
+  2-ULP rule on Maxwell), turning `-0.5` into `-1.0` and clamping every viewmodel pixel to `Z = 0`. 0.13.7 halves the
+  constant depth bias (`sdk-patches/0043`), registers `0x8239DAF0` in `names.toml`, extracts the XDBF title icon
+  (`ns=2, id=0x8000`) from `default.xex` with author `Ipungsx`, and expands the settings menu to 17 scrollable graphics
+  and performance options (`sdk-patches/0044`).

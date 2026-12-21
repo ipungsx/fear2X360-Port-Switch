@@ -16,6 +16,7 @@
 
 #include "fear2_menu.h"
 
+#include <algorithm>
 #include <array>
 #include <cstdio>
 #include <cstdlib>
@@ -39,10 +40,21 @@
 
 REXCVAR_DECLARE(double, input_vibracion_fuerza);        // src/input/switch/switch_input_driver.cpp
 REXCVAR_DECLARE(int32_t, nfsmw_nativo_anisotropico);    // src/x360/deko/texturas.cpp
+REXCVAR_DECLARE(bool, nfsmw_nativo_mipmaps);            // src/x360/deko/texturas.cpp
+REXCVAR_DECLARE(bool, nfsmw_nativo_z_temprana);         // src/x360/deko/dibujos.cpp
+REXCVAR_DECLARE(bool, nfsmw_dk_compresion_color);       // src/x360/deko/destinos.cpp
+REXCVAR_DECLARE(bool, nfsmw_dk_compresion_profundidad); // src/x360/deko/destinos.cpp
+REXCVAR_DECLARE(bool, nfsmw_nativo_saltar_borrados_repetidos);  // src/x360/deko/destinos.cpp
+REXCVAR_DECLARE(bool, nfsmw_nativo_rampa_gamma);        // src/x360/deko/destinos.cpp
 REXCVAR_DECLARE(bool, switch_contador_fps);             // src/ui/deko3d/presentador.cpp
 REXCVAR_DECLARE(int32_t, audio_switch_tramas_en_cola);  // src/audio/switch/switch_audio_system.cpp
 REXCVAR_DECLARE(int32_t, fear2_fps_tope);               // fear2_gpu.cpp
 REXCVAR_DECLARE(int32_t, fear2_gpu_portatil_mhz);       // fear2_app.h
+REXCVAR_DECLARE(bool, fear2_oclusion_real);             // fear2_gpu.cpp
+REXCVAR_DECLARE(bool, fear2_gfx_sombras);               // fear2_gpu.cpp
+REXCVAR_DECLARE(bool, fear2_gfx_posproceso);            // fear2_gpu.cpp
+REXCVAR_DECLARE(bool, fear2_gfx_calcomanias);           // fear2_gpu.cpp
+REXCVAR_DECLARE(bool, fear2_gfx_particulas);            // fear2_gpu.cpp
 
 #ifndef FEAR2_VERSION
 #define FEAR2_VERSION "?"
@@ -82,25 +94,59 @@ void AplicarGpu(int32_t mhz) {
 #endif
 }
 
-constexpr size_t kFilas = 6;
+constexpr size_t kFilas = 17;
+constexpr size_t kVisibles = 10;
 
 const std::array<Opcion, kFilas>& Opciones() {
   static const std::array<Opcion, kFilas> opciones = {{
-      {"fps", "FRAME RATE", {0, 40, 30}, {"45 FPS (GAME)", "40 FPS", "30 FPS"}, false,
+      {"fps", "FRAME RATE", {0, 40, 30, 25, 20}, {"45 FPS (GAME)", "40 FPS", "30 FPS", "25 FPS", "20 FPS"}, false,
        [] { return REXCVAR_GET(fear2_fps_tope); }, [](int32_t v) { REXCVAR_SET(fear2_fps_tope, v); }},
-      {"anisotropico", "TEXTURE FILTER", {0, 2, 4, 8, 16},
-       {"TRILINEAR (360)", "ANISOTROPIC 2x", "ANISOTROPIC 4x", "ANISOTROPIC 8x", "ANISOTROPIC 16x"}, true,
-       [] { return REXCVAR_GET(nfsmw_nativo_anisotropico); },
-       [](int32_t v) { REXCVAR_SET(nfsmw_nativo_anisotropico, v); }},
-      {"contador_fps", "FPS COUNTER", {0, 1}, {"OFF", "ON"}, false,
-       [] { return int32_t(REXCVAR_GET(switch_contador_fps)); },
-       [](int32_t v) { REXCVAR_SET(switch_contador_fps, v != 0); }},
-      {"gpu_mhz", "HANDHELD GPU", {307, 384, 460}, {"307 MHz", "384 MHz", "460 MHz"}, false,
+      {"gpu_mhz", "HANDHELD GPU", {307, 384, 460}, {"307 MHZ", "384 MHZ", "460 MHZ"}, false,
        [] {
          const int32_t v = REXCVAR_GET(fear2_gpu_portatil_mhz);
          return v > 0 ? v : 307;
        },
        &AplicarGpu},
+      {"sombras", "SHADOWS", {1, 0}, {"ON (360)", "OFF (FAST)"}, false,
+       [] { return int32_t(REXCVAR_GET(fear2_gfx_sombras)); },
+       [](int32_t v) { REXCVAR_SET(fear2_gfx_sombras, v != 0); }},
+      {"posproceso", "POST-PROCESS", {1, 0}, {"ON (360)", "OFF (FAST)"}, false,
+       [] { return int32_t(REXCVAR_GET(fear2_gfx_posproceso)); },
+       [](int32_t v) { REXCVAR_SET(fear2_gfx_posproceso, v != 0); }},
+      {"calcomanias", "DECALS", {1, 0}, {"ON (360)", "OFF (FAST)"}, false,
+       [] { return int32_t(REXCVAR_GET(fear2_gfx_calcomanias)); },
+       [](int32_t v) { REXCVAR_SET(fear2_gfx_calcomanias, v != 0); }},
+      {"particulas", "PARTICLES", {1, 0}, {"ON (360)", "OFF (FAST)"}, false,
+       [] { return int32_t(REXCVAR_GET(fear2_gfx_particulas)); },
+       [](int32_t v) { REXCVAR_SET(fear2_gfx_particulas, v != 0); }},
+      {"anisotropico", "TEXTURE FILTER", {0, 2, 4, 8, 16},
+       {"TRILINEAR (360)", "ANISO 2x", "ANISO 4x", "ANISO 8x", "ANISO 16x"}, true,
+       [] { return REXCVAR_GET(nfsmw_nativo_anisotropico); },
+       [](int32_t v) { REXCVAR_SET(nfsmw_nativo_anisotropico, v); }},
+      {"mipmaps", "MIPMAPS", {1, 0}, {"ON (360)", "OFF"}, true,
+       [] { return int32_t(REXCVAR_GET(nfsmw_nativo_mipmaps)); },
+       [](int32_t v) { REXCVAR_SET(nfsmw_nativo_mipmaps, v != 0); }},
+      {"z_temprana", "EARLY Z-TEST", {1, 0}, {"ON (FAST)", "OFF"}, false,
+       [] { return int32_t(REXCVAR_GET(nfsmw_nativo_z_temprana)); },
+       [](int32_t v) { REXCVAR_SET(nfsmw_nativo_z_temprana, v != 0); }},
+      {"oclusion", "OCCLUSION QUERY", {1, 0}, {"REAL (GPU)", "FAST (FIXED)"}, false,
+       [] { return int32_t(REXCVAR_GET(fear2_oclusion_real)); },
+       [](int32_t v) { REXCVAR_SET(fear2_oclusion_real, v != 0); }},
+      {"comp_color", "COLOR COMPRESS", {1, 0}, {"ON (FAST)", "OFF"}, true,
+       [] { return int32_t(REXCVAR_GET(nfsmw_dk_compresion_color)); },
+       [](int32_t v) { REXCVAR_SET(nfsmw_dk_compresion_color, v != 0); }},
+      {"comp_prof", "DEPTH COMPRESS", {1, 0}, {"ON (FAST)", "OFF"}, true,
+       [] { return int32_t(REXCVAR_GET(nfsmw_dk_compresion_profundidad)); },
+       [](int32_t v) { REXCVAR_SET(nfsmw_dk_compresion_profundidad, v != 0); }},
+      {"borrados_dup", "SKIP DUP CLEARS", {1, 0}, {"ON (FAST)", "OFF"}, false,
+       [] { return int32_t(REXCVAR_GET(nfsmw_nativo_saltar_borrados_repetidos)); },
+       [](int32_t v) { REXCVAR_SET(nfsmw_nativo_saltar_borrados_repetidos, v != 0); }},
+      {"gamma", "GAMMA RAMP", {1, 0}, {"ON (360)", "OFF"}, false,
+       [] { return int32_t(REXCVAR_GET(nfsmw_nativo_rampa_gamma)); },
+       [](int32_t v) { REXCVAR_SET(nfsmw_nativo_rampa_gamma, v != 0); }},
+      {"contador_fps", "FPS COUNTER", {0, 1}, {"OFF", "ON"}, false,
+       [] { return int32_t(REXCVAR_GET(switch_contador_fps)); },
+       [](int32_t v) { REXCVAR_SET(switch_contador_fps, v != 0); }},
       {"audio_tramas", "AUDIO BUFFER", {10, 20, 30}, {"53 MS", "107 MS", "160 MS"}, true,
        [] { return REXCVAR_GET(audio_switch_tramas_en_cola); },
        [](int32_t v) { REXCVAR_SET(audio_switch_tramas_en_cola, v); }},
@@ -148,23 +194,25 @@ bool Guardar(const Estado& e) {
 
 void Pintar(const Estado& e) {
   std::vector<std::string> lineas;
-  lineas.push_back(std::string("F.E.A.R. 2 NX V") + FEAR2_VERSION + " - SETTINGS");
+  lineas.push_back(fmt::format("F.E.A.R. 2 NX V{} - SETTINGS ({}/{})", FEAR2_VERSION, e.fila + 1, kFilas));
   lineas.push_back("");
   bool reiniciar = false;
   for (size_t i = 0; i < kFilas; ++i) {
+    reiniciar |= Opciones()[i].al_reiniciar && e.eleccion[i] != e.al_abrir[i];
+  }
+  const size_t inicio = e.fila >= kVisibles ? e.fila - kVisibles + 1 : 0;
+  const size_t fin = std::min(kFilas, inicio + kVisibles);
+  for (size_t i = inicio; i < fin; ++i) {
     const Opcion& o = Opciones()[i];
     std::string titulo = o.titulo;
     titulo.resize(16, ' ');
-    std::string linea = std::string(e.fila == i ? "> " : "  ") + titulo + "-  " + o.nombres[e.eleccion[i]] + "  +";
-    if (o.al_reiniciar) {
-      linea += "  (NEXT START)";
-      reiniciar |= e.eleccion[i] != e.al_abrir[i];
-    }
+    std::string linea = std::string(e.fila == i ? "> " : "  ") + titulo + "- " + o.nombres[e.eleccion[i]] + " +";
+    if (o.al_reiniciar) linea += " (NEXT)";
     lineas.push_back(std::move(linea));
   }
   lineas.push_back("");
-  lineas.push_back("UP/DOWN: ROW   LEFT/RIGHT: CHANGE   A: SAVE   B: CANCEL");
-  lineas.push_back(!e.aviso.empty() ? e.aviso : reiniciar ? "RESTART THE GAME AFTER SAVING FOR (NEXT START) ROWS" : "");
+  lineas.push_back("UP/DOWN: ROW  LEFT/RIGHT: CHANGE  A: SAVE  B: CANCEL");
+  lineas.push_back(!e.aviso.empty() ? e.aviso : reiniciar ? "RESTART GAME AFTER SAVING FOR (NEXT) ROWS" : "");
   rex::ui::FijarSuperposicion(std::move(lineas));
 }
 
