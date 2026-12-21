@@ -8,8 +8,6 @@ homebrew NRO, and frames are drawn by a native deko3d renderer from the game's t
 > You need your own copy of the game. This repository contains no game data or game code: the code, the shaders and
 > the NRO are all made on your own computer from your copy.
 
-**Status: playable** (see [CHANGELOG.md](CHANGELOG.md) for release history and [fear2/PORTING.md](fear2/PORTING.md) for technical notes).
-
 ## Preview
 
 <p align="center">
