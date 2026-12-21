@@ -56,6 +56,17 @@ sdmc:/switch/fear2-nx/
 
 Start it in title takeover (hold R while starting any game, then open the Homebrew Menu): applet mode lacks the memory. Press **ZL + ZR + Minus** in-game to open the settings menu.
 
+## Credits
+
+- **[Ipungsx](https://github.com/ipungsx)** — F.E.A.R. 2: Project Origin Switch port, rendering/depth fixes, single-tile 1x & performance optimizations, and in-game settings menu.
+- **[ReXGlue SDK](https://github.com/rexglue/rexglue-sdk)** (Tom Clay) & **[Xenia](https://xenia.jp)** (Ben Vanik and contributors) — Xbox 360 static recompilation runtime and kernel.
+- **[rexglue-sdk-nx](https://github.com/nx-mod/rexglue-sdk-nx)** (nx-mod) & **[NFSMW-NX](https://github.com/StevensND/nfsmw-nx)** (StevensND) — Nintendo Switch (Horizon) layer, deko3d renderer, and shader tools.
+- **[ds3-nx / ds2-nx / dantes-inferno-nx / gears2-nx](https://github.com/VasilkovND)** (VasilkovND) — Base Switch project layout, codegen pipeline, and SDK patches adapted for F.E.A.R. 2.
+- **[XenosRecomp](https://github.com/hedge-dev/XenosRecomp)** (hedge-dev and contributors) — Xenos shader microcode to HLSL translator.
+- **[devkitPro](https://devkitpro.org)** (`devkitA64`, `libnx`, `deko3d`, `uam`) and **[Hell's Gate](https://github.com/florinp93/hells-gate-recomp)** (florinp93) — Switch toolchain and codegen fixes.
+
+Full license details and third-party libraries are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 ## Legal
 
 Unofficial fan port with no affiliation to Warner Bros. Interactive Entertainment or Monolith Productions. You provide
@@ -63,5 +74,4 @@ your own legally obtained copy of the game. No prebuilt files are distributed: t
 the game and the shader library holds the game's own shaders, so both are made on your own computer and are never
 committed here (`.gitignore`). Running homebrew requires custom firmware, which violates Nintendo's terms.
 
-Source code is GPL-3.0 ([LICENSE](LICENSE)); SDK changes BSD-3-Clause; shader translator changes MIT. Credits:
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Source code is GPL-3.0 ([LICENSE](LICENSE)); SDK changes BSD-3-Clause; shader translator changes MIT.
