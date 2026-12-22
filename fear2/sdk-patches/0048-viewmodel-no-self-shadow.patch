@@ -1,0 +1,17 @@
+diff --git a/src/x360/deko/dibujos.cpp b/src/x360/deko/dibujos.cpp
+--- a/src/x360/deko/dibujos.cpp
++++ b/src/x360/deko/dibujos.cpp
+@@ -1800,6 +1800,13 @@
+         ds.depthCompareOp = DkCompareOp_Lequal;
+       }
+       ds.stencilTestEnable = d & 0x1;
++      // First-person viewmodel light passes (constant depth bias <= -0.25, e.g. F.E.A.R. 2's -0.5, single-sided
++      // stencil test over depth pre-pass): skip stencil shadow masking so the player's own shadow volume does not
++      // turn the weapon and hands pitch black when standing in self-shadow.
++      if (ds.stencilTestEnable && con_sesgo && !ds.depthWriteEnable && !((d >> 7) & 0x1) &&
++          Flotante(r[gr::XE_GPU_REG_PA_SU_POLY_OFFSET_FRONT_OFFSET]) <= -0.25f) {
++        ds.stencilTestEnable = 0;
++      }
+       repetible = repetible && !ds.depthWriteEnable && !ds.stencilTestEnable;
+       ds.stencilFrontFailOp = DkStencilOp(((d >> 11) & 0x7) + 1);
+       ds.stencilFrontPassOp = DkStencilOp(((d >> 14) & 0x7) + 1);

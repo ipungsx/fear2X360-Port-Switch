@@ -2,6 +2,10 @@
 
 Every NRO handed out raises `fear2/VERSION` (0.<build>.<fix>); the Homebrew Menu icon shows it.
 
+## 0.13.10
+
+- Fixed first-person weapon and hands turning pitch black (`RGB 0,0,0`) when hit by the player's own shadow (`sdk-patches/0048`): skips stencil shadow masking on first-person viewmodel light passes (`PA_SU_POLY_OFFSET_FRONT_OFFSET <= -0.25`) while keeping all dynamic world/character shadows intact.
+
 ## 0.13.9
 
 - Fixed Z-PASS shadow volumes corrupting stencil on the weapon and nearby surfaces (`sdk-patches/0047`): restricted `depthClampEnable` to Z-FAIL shadow volumes (`zfail != KEEP`) only, preventing Z-PASS geometry behind the camera (`Z < 0`) from clamping to `Z = 0` and falsely passing `Z < Z_weapon`.
