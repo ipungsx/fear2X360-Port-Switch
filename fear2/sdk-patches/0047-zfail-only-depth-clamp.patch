@@ -1,0 +1,20 @@
+diff --git a/src/x360/deko/dibujos.cpp b/src/x360/deko/dibujos.cpp
+--- a/src/x360/deko/dibujos.cpp
++++ b/src/x360/deko/dibujos.cpp
+@@ -1713,10 +1713,12 @@
+     rs.frontFace = (modo_sc & 0x4) ? DkFrontFace_CW : DkFrontFace_CCW;
+     rs.provokingVertex = DkProvokingVertex_First;  // the Vulkan path's
+     rs.depthBiasEnableMask = con_sesgo ? DkPolygonFlag_All : 0;
+-    // Stencil shadow volumes (two-sided stencil, depth test on, no depth write): with depth clamp, so a volume's far
+-    // end (extruded towards infinity) is not cut by the far plane. Cut, its stencil count went wrong and the shadow
+-    // planes showed as lit and dark slabs through walls and over the gun (F.E.A.R. 2, fear2-nx run 15).
+-    if (REXCVAR_GET(deko_volumenes_sombra_sin_recorte_lejano) && (control_profundidad & 0x1) &&
++    // Stencil shadow volumes (two-sided stencil, depth test on, no depth write): depth clamp only for Z-FAIL
++    // (Carmack's Reverse, where zfail != KEEP) so extruded far caps are not cut by the far plane. Enabling depth
++    // clamp on Z-PASS volumes clamps geometry behind the camera (Z < 0) to Z = 0, passing Z < Z_weapon and leaving
++    // bogus stencil on the weapon/hands (turning them pitch black in shadow).
++    const bool zfail_shadow = (((control_profundidad >> 17) & 0x7) != 0) || (((control_profundidad >> 29) & 0x7) != 0);
++    if (REXCVAR_GET(deko_volumenes_sombra_sin_recorte_lejano) && zfail_shadow && (control_profundidad & 0x1) &&
+         ((control_profundidad >> 7) & 0x1) && ((control_profundidad >> 1) & 0x1) && !((control_profundidad >> 2) & 0x1)) {
+       rs.depthClampEnable = 1;
+     }

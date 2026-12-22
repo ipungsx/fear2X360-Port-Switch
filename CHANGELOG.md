@@ -2,6 +2,11 @@
 
 Every NRO handed out raises `fear2/VERSION` (0.<build>.<fix>); the Homebrew Menu icon shows it.
 
+## 0.13.9
+
+- Fixed Z-PASS shadow volumes corrupting stencil on the weapon and nearby surfaces (`sdk-patches/0047`): restricted `depthClampEnable` to Z-FAIL shadow volumes (`zfail != KEEP`) only, preventing Z-PASS geometry behind the camera (`Z < 0`) from clamping to `Z = 0` and falsely passing `Z < Z_weapon`.
+- Restored geometry cache size (`nfsmw_dk_geometria_mb`) to `64` MB to save 32 MB of Switch GPU memory during level loads while keeping `1-TILE (FAST)`, manual vertex/UBO caching, disabled readbacks, and language selector active.
+
 ## 0.13.8
 
 - Single-tile 1x rendering mode (`fear2_tiling.cpp`, `fear2_FillPresentParameters` hook): forces `FSAAOverride = 0`
