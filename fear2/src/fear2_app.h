@@ -78,8 +78,11 @@ class Fear2App : public rex::ReXApp {
     // 20 game audio frames queued before audout (107 ms) instead of 10: in the first level the CPU is near its limit
     // and the game's audio thread was late 150-450 times per 10 s ("solicitudes sin datos"): choppy sound (run 10).
     DefaultFlag("audio_switch_tramas_en_cola", "20");
-    // 64 MB geometry cache (covers static + manual vertex buffers across frames) and no unused GPU->CPU readbacks.
+    // 64 MB geometry cache (covers static + manual vertex buffers across frames), static-buffer trust = 2 frames,
+    // earlier partial submits (80 draws -> less GPU idle gap between works), and no unused GPU->CPU readbacks.
     DefaultFlag("nfsmw_dk_geometria_mb", "64");
+    DefaultFlag("nfsmw_dk_geometria_confianza", "2");
+    DefaultFlag("nfsmw_dk_envio_parcial", "80");
     DefaultFlag("nfsmw_nativo_leer_resueltas_texels", "0");
     fear2::menu::Cargar();  // the settings menu's choices (fear2_opciones.txt) over the defaults
 #if defined(__SWITCH__)

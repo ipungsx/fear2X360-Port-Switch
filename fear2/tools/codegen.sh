@@ -30,7 +30,7 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT="$ROOT/fear2/out"
 CG="$OUT/codegen"
 JOBS="${JOBS:-$(getconf _NPROCESSORS_ONLN)}"
-LOCALREGS="${LOCALREGS:-0}"
+LOCALREGS="${LOCALREGS:-1}"
 
 HELLS_GATE_COMMIT="3ce3993b0f03c77353f8f10fdcd982160c9a2d18"   # 2026-10-16, v0.8.4-beta (as ds3-nx)
 REXGLUE_TAG="v0.10.0"

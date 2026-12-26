@@ -2,6 +2,13 @@
 
 Every NRO handed out raises `fear2/VERSION` (0.<build>.<fix>); the Homebrew Menu icon shows it.
 
+## 0.14.0
+
+- **CPU local register promotion (`LOCALREGS=1`)**: enabled `patch_local_regs.py` by default in `fear2/tools/codegen.sh` (verified `default.xex` has no guest `setjmp`/`longjmp`, and SEH unwind imports stay synced), promoting PowerPC registers from `ctx` memory into native AArch64 registers across all recompiled functions for major CPU gains with zero visual change.
+- **Double-buffered zero-copy frontbuffer swap (`sdk-patches/0049`)**: tracks both alternating frontbuffers (`ultimo_frontal_` and `penultimo_frontal_`) so `nfsmw_nativo_frontal_perezoso` presents directly from the render target instead of copying 1280x720 every frame.
+- **Early-Z with read-only stencil (`sdk-patches/0049`)**: enables `early_fragment_tests` for pixel shaders that discard when stencil test is enabled in read-only mode (all stencil ops `KEEP`, such as F.E.A.R. 2's lighting passes over the depth pre-pass).
+- **Reduced GPU idle gap & ring-thread hashing (`fear2_app.h`)**: lowered partial submit threshold (`nfsmw_dk_envio_parcial = 80`) to overlap GPU work earlier in each frame, and enabled `nfsmw_dk_geometria_confianza = 2` to halve redundant hashing of static meshes verified unchanged for 16+ frames.
+
 ## 0.13.10
 
 - Fixed first-person weapon and hands turning pitch black (`RGB 0,0,0`) when hit by the player's own shadow (`sdk-patches/0048`): skips stencil shadow masking on first-person viewmodel light passes (`PA_SU_POLY_OFFSET_FRONT_OFFSET <= -0.25`) while keeping all dynamic world/character shadows intact.
