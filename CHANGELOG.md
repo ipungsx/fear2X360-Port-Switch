@@ -2,6 +2,11 @@
 
 Every NRO handed out raises `fear2/VERSION` (0.<build>.<fix>); the Homebrew Menu icon shows it.
 
+## 0.14.1
+
+- **Fixed alternating-frame HUD/post-process flicker (`fear2_app.h`)**: restored `nfsmw_dk_geometria_confianza` to `1` (was `2` in 0.14.0). F.E.A.R. 2 double-buffers dynamic post-process and Scaleform HUD vertex buffers across even/odd frames, so skipping checks on alternate frames could pin stale dynamic geometry on one frame parity until evicted. All major 0.14.0 gains (`LOCALREGS=1`, Early-Z with read-only stencil, double-buffered zero-copy swap, and partial submit 80) remain active.
+- **Hardened partial submits & double-buffered lazy frontbuffer (`sdk-patches/0050`)**: rebinds `RenderDk` descriptor sets and disables the tiled cache immediately after `Nucleo::EnviarParcial()` so interleaved `Presentar` queue submissions cannot leave the wrong descriptor set bound, and tracks both double-buffered frontbuffer addresses in `frontal_obsoleta_[2]`.
+
 ## 0.14.0
 
 - **CPU local register promotion (`LOCALREGS=1`)**: enabled `patch_local_regs.py` by default in `fear2/tools/codegen.sh` (verified `default.xex` has no guest `setjmp`/`longjmp`, and SEH unwind imports stay synced), promoting PowerPC registers from `ctx` memory into native AArch64 registers across all recompiled functions for major CPU gains with zero visual change.

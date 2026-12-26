@@ -1,0 +1,76 @@
+diff --git a/include/rex/x360/deko/render.h b/include/rex/x360/deko/render.h
+--- a/include/rex/x360/deko/render.h
++++ b/include/rex/x360/deko/render.h
+@@ -346,7 +346,7 @@
+   } frontal_;
+   uint32_t ultimo_frontal_ = 0;       // the front buffer of the last Swap
+   uint32_t penultimo_frontal_ = 0;    // the previous front buffer (double-buffered titles)
+-  uint32_t frontal_obsoleta_ = 0;     // painted from its target: the texture itself was not written
++  uint32_t frontal_obsoleta_[2] = {}; // painted from target: texture itself was not written (double-buffered)
+   bool frontal_apagado_ = false;      // a late read showed up: copies from then on
+   uint64_t frontales_ahorrados_ = 0, frontales_copiados_ = 0, bandas_completadas_ = 0;
+   void MaterializarFrontal();
+diff --git a/src/x360/deko/destinos.cpp b/src/x360/deko/destinos.cpp
+--- a/src/x360/deko/destinos.cpp
++++ b/src/x360/deko/destinos.cpp
+@@ -1091,9 +1091,10 @@
+ const ImagenDk* RenderDk::TexturaResuelta(uint32_t direccion, uint32_t ancho, uint32_t alto) {
+   if (frontal_.pendiente && direccion == frontal_.base) {
+     MaterializarFrontal();  // a draw samples the front buffer: it gets the copy now
+-  } else if (frontal_obsoleta_ && direccion == frontal_obsoleta_) {
++  } else if (direccion && (direccion == frontal_obsoleta_[0] || direccion == frontal_obsoleta_[1])) {
+     // Painted from its target and sampled afterwards: the texture holds an older frame. Copies from now on.
+-    frontal_obsoleta_ = 0;
++    if (frontal_obsoleta_[0] == direccion) frontal_obsoleta_[0] = 0;
++    if (frontal_obsoleta_[1] == direccion) frontal_obsoleta_[1] = 0;
+     if (!frontal_apagado_) {
+       frontal_apagado_ = true;
+       REXLOG_WARN("[deko3d] frontal perezoso: un dibujo muestrea el frontal {:08X} despues del Swap; se copia siempre "
+@@ -1315,8 +1316,9 @@
+           MaterializarFrontal();
+         }
+         frontal_ = {true, base_resuelta, destino_render, resuelta, ancho, alto};
+-        frontal_obsoleta_ = 0;
++        if (frontal_obsoleta_[0] == base_resuelta) frontal_obsoleta_[0] = 0;
++        if (frontal_obsoleta_[1] == base_resuelta) frontal_obsoleta_[1] = 0;
+         resuelta->escrita = true;
+         ++resuelta->imagen.version;
+         SombraMinimoResueltaEscrita(base_resuelta);
+         ++frontales_ahorrados_;
+@@ -1341,6 +1343,8 @@
+           }
+         }
+         resuelta->escrita = true;
++        if (frontal_obsoleta_[0] == base_resuelta) frontal_obsoleta_[0] = 0;
++        if (frontal_obsoleta_[1] == base_resuelta) frontal_obsoleta_[1] = 0;
+         ++resuelta->imagen.version;
+         SombraMinimoResueltaEscrita(base_resuelta);
+         ++copias_;
+@@ -2269,7 +2273,10 @@
+           fuente = TexturaResuelta(base);
+         } else {
+           frontal_.pendiente = false;
+-          frontal_obsoleta_ = base;
++          if (base != frontal_obsoleta_[0]) {
++            frontal_obsoleta_[1] = frontal_obsoleta_[0];
++            frontal_obsoleta_[0] = base;
++          }
+         }
+       }
+       pintado = fuente && PintarSalida(contexto.imagen(), contexto.ancho(), contexto.alto(), *fuente, w, h);
+diff --git a/src/x360/deko/dibujos.cpp b/src/x360/deko/dibujos.cpp
+--- a/src/x360/deko/dibujos.cpp
++++ b/src/x360/deko/dibujos.cpp
+@@ -1082,7 +1082,12 @@
+   if (const int32_t cada = REXCVAR_GET(nfsmw_dk_envio_parcial);
+       cada > 0 && ++dibujos_sin_envio_ >= uint32_t(cada) && nucleo_.TrabajoAbierto()) {
+     dibujos_sin_envio_ = 0;
++    EmitirCieloPendiente();
+     nucleo_.EnviarParcial();
++    // The presenter shares the GPU queue with its own descriptor sets: rebind ours for the next command list so an
++    // interleaved Presentar submission cannot leave the wrong descriptor set bound.
++    dkCmdBufTiledCacheOp(nucleo_.comandos(), DkTiledCacheOp_Disable);
++    nucleo_.BindDescriptores();
+     OlvidarEstado();
+     g_.pase_valido = false;
+   }
